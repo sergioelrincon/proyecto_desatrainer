@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{{-- <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
@@ -43,3 +43,22 @@
         @livewireScripts
     </body>
 </html>
+--}}
+
+@extends('adminlte::page')
+
+@section('content')
+    <div class="container">
+        @yield('content')
+    </div>
+@endsection
+
+<!-- Agregar los estilos de Livewire en la cabecera -->
+@section('css')
+    @livewireStyles
+@endsection
+
+<!-- Agregar los scripts de Livewire antes de cerrar el body -->
+@section('js')
+    @livewireScripts
+@endsection
