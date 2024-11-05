@@ -1,20 +1,80 @@
+# Dependencies
 /node_modules
-/public/hot
-/public/storage
-/storage/*.key
 /vendor
 .env
 .env.backup
-.env.testing
+.env.*
+!.env.example
+package-lock.json
+yarn.lock
+
+# Compiled assets
+/public/build
+/public/hot
+/public/storage
+/public/css
+/public/js
+/public/mix-manifest.json
+/public/dist
+/public/.well-known
+
+# Storage
+/storage/*.key
+/storage/app/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*
+!storage/app/public/.gitignore
+!storage/framework/cache/.gitignore
+!storage/framework/sessions/.gitignore
+!storage/framework/views/.gitignore
+!storage/logs/.gitignore
+
+# Bootstrap cache
+/bootstrap/cache/*
+!bootstrap/cache/.gitignore
+
+# Testing
 .phpunit.result.cache
+.phpunit.cache
+coverage.xml
+/coverage/
+.env.testing
+
+# IDE & Editors
+/.idea
+/.vscode
+/.fleet
+*.sublime-project
+*.sublime-workspace
+.project
+.settings/
+*.swp
+*.swo
+.DS_Store
+
+# Development tools
+.php-cs-fixer.cache
+.php_cs.cache
+.phplint.cache
+_ide_helper.php
+_ide_helper_models.php
+.phpstorm.meta.php
+
+# System files
+.bash_history
+.viminfo
+.htpasswd
+*.log
+*.cache
+.composer/
+/.config
 Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
-/.idea
-/.composer/
-.bash_history
-public/.well-known/
-.viminfo
-/.config/psysh
-.htpasswd
+auth.json
+
+# Keep these directories but ignore their contents
+!.gitkeep
