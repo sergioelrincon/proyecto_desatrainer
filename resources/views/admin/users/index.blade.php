@@ -1,0 +1,103 @@
+@extends('adminlte::page')
+
+@section('title', 'Listado de Usuarios')
+
+@section('content_header')
+<h1>Usuarios</h1>
+@endsection
+
+@section('content')
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="bg-default p-4 d-flex align-items-center justify-content-between">
+                <div class="buttons">
+                    <a href="{{ route('users.create') }}" class="btn btn-info btn-sm"> <i class="fa fa-plus fa-fw"></i> Crear nuevo usuario</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <table id="usersTable" class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($users as $user)
+                        <tr>
+                            <td>{{ $user->name }}</td>
+                            <td>{{ $user->email }}</td>
+                            <td>
+                                <a href="{{ route('users.show', $user->id) }}" 
+                                    class="btn btn-sm btn-info" 
+                                    title="Ver">
+                                     <i class="fas fa-eye"></i>
+                                 </a>
+                                 <a href="{{ route('users.edit', $user->id) }}" 
+                                    class="btn btn-sm btn-warning" 
+                                    title="Editar">
+                                     <i class="fas fa-edit"></i>
+                                 </a>
+                                <form action="{{ route('users.destroy', $user->id) }}" method="POST" style="display:inline;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-danger"  title="Eliminar" onclick="return confirm('¿Estás seguro?')"> <i class="fas fa-trash"></i> </button>
+                                </form>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>    
+</div>
+@endsection
+
+@section('css')
+<!-- Incluir los estilos de DataTables -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap4.min.css">
+@endsection
+
+@section('js')
+<!-- Incluir los scripts de DataTables -->
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap4.min.js"></script>
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Inicializar DataTables -->
+<script>
+    $(document).ready(function() {
+        $('#usersTable').DataTable({
+            "language": {
+                "url": "//cdn.datatables.net/plug-ins/1.10.16/i18n/Spanish.json"
+            }
+        });
+
+             // Mostrar mensaje de éxito con SweetAlert2
+        @if(session('success'))
+            Swal.fire({
+                icon: 'success',
+                title: '¡Éxito!',
+                text: '{{ session('success') }}',
+                showConfirmButton: false,
+                timer: 3000
+            });
+        @endif
+
+        @if(session('error'))
+            Swal.fire({
+                icon: 'error',
+                title: '¡Error!',
+                text: '{{ session('error') }}',
+                showConfirmButton: false,
+                timer: 3000
+            });
+        @endif
+    });
+</script>
+@endsection
