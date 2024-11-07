@@ -43,7 +43,9 @@
                                 <form action="{{ route('users.destroy', $user->id) }}" method="POST" style="display:inline;">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger"  title="Eliminar" onclick="return confirm('¿Estás seguro?')"> <i class="fas fa-trash"></i> </button>
+                                    <button type="submit" class="btn btn-sm btn-danger delete-user" title="Eliminar" data-id="{{ $user->id }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
                                 </form>
                             </td>
                         </tr>
@@ -77,6 +79,27 @@
                 "url": "//cdn.datatables.net/plug-ins/1.10.16/i18n/Spanish.json"
             }
         });
+
+            // Manejo de eliminación con SweetAlert2
+    $(document).on('click', '.delete-user', function(e) {
+        e.preventDefault();
+        const form = $(this).closest('form');
+        
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: "¡No podrás revertir esta acción!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    });
 
              // Mostrar mensaje de éxito con SweetAlert2
         @if(session('success'))
