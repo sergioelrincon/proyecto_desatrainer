@@ -7,14 +7,31 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Http\Requests\UserRequest;
 
+
 class UserController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+
+    protected $allowedPerPage = [10, 25, 50, 100];
+
+    public function index(Request $request)
     {
-        $users = User::all();
+        //Controlar el número de registros que queremos mostrar por página
+        $perPage = in_array($request->input('per_page'), $this->allowedPerPage) ? $request->input('per_page') : 10;
+
+        // Obtener el campo de orden y la dirección de la solicitud
+        $sortField = $request->get('sortField', 'name');
+        $sortDirection = $request->get('sortDirection', 'asc');
+
+        // Filtrar y ordenar los usuarios
+        $users = User::query()
+            ->orderByField($sortField, $sortDirection)
+            ->filterByName($request->get('search'))
+            ->filterByEmail($request->get('email'))
+            ->paginate($perPage);
+
         return view('admin.users.index', compact('users'));
     }
 

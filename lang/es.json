@@ -124,5 +124,11 @@
     "You have not enabled two factor authentication.": "No has habilitado la autenticación de dos factores.",
     "You may delete any of your existing tokens if they are no longer needed.": "Puede eliminar cualquiera de sus tokens existentes si ya no los necesita.",
     "You may not delete your personal team.": "No puede eliminar su equipo personal.",
-    "You may not leave a team that you created.": "No puede abandonar un equipo que usted creó."
+    "You may not leave a team that you created.": "No puede abandonar un equipo que usted creó.",
+    "previous" : "&laquo; Anterior",
+    "next" : "Siguiente &raquo;",
+    "Showing" : "Mostrando",
+    "to" : "a",
+    "of" : "de",
+    "results" : "resultados"
 }

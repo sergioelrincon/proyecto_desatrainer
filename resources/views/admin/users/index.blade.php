@@ -12,15 +12,41 @@
         <div class="card">
             <div class="bg-default p-4 d-flex align-items-center justify-content-between">
                 <div class="buttons">
-                    <a href="{{ route('users.create') }}" class="btn btn-info btn-sm"> <i class="fa fa-plus fa-fw"></i> Crear nuevo usuario</a>
+                    <a href="{{ route('users.create') }}" class="btn btn-info btn-sm">
+                        <i class="fa fa-plus fa-fw"></i> Crear nuevo usuario
+                    </a>
                 </div>
             </div>
+            
             <div class="card-body">
-                <table id="usersTable" class="table table-bordered table-striped">
+                <!-- Formulario de búsqueda y filtros -->
+                <form method="GET" action="{{ route('users.index') }}" class="mb-4 d-flex flex-wrap">
+                    <!-- Selector de cantidad de registros por página -->
+                    <select name="per_page" class="form-control mb-2 mr-2">
+                        <option value="10" {{ request('per_page') == 10 ? 'selected' : '' }}>Mostrar 10 registros</option>
+                        <option value="25" {{ request('per_page') == 25 ? 'selected' : '' }}>Mostrar 25 registros</option>
+                        <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>Mostrar 50 registros</option>
+                        <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>Mostrar 100 registros</option>
+                    </select> 
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por nombre o email" class="form-control mb-2 mr-2">
+                    <button type="submit" class="btn btn-primary mb-2 mr-2">Buscar</button>
+                    <a href="{{ route('users.index') }}" class="btn btn-secondary mb-2">Limpiar</a>
+                </form>
+                
+                <!-- Tabla de usuarios -->
+                <table class="table table-bordered table-striped">
                     <thead>
                         <tr>
-                            <th>Nombre</th>
-                            <th>Email</th>
+                            <th>
+                                <a href="{{ route('users.index', ['sortField' => 'name', 'sortDirection' => request('sortDirection') == 'asc' ? 'desc' : 'asc'] + request()->all()) }}">
+                                    Nombre @if(request('sortField') == 'name') <i class="fa fa-sort-{{ request('sortDirection') == 'asc' ? 'up' : 'down' }}"></i> @endif
+                                </a>
+                            </th>
+                            <th>
+                                <a href="{{ route('users.index', ['sortField' => 'email', 'sortDirection' => request('sortDirection') == 'asc' ? 'desc' : 'asc'] + request()->all()) }}">
+                                    Email @if(request('sortField') == 'email') <i class="fa fa-sort-{{ request('sortDirection') == 'asc' ? 'up' : 'down' }}"></i> @endif
+                                </a>
+                            </th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -30,16 +56,12 @@
                             <td>{{ $user->name }}</td>
                             <td>{{ $user->email }}</td>
                             <td>
-                                <a href="{{ route('users.show', $user->id) }}" 
-                                    class="btn btn-sm btn-info" 
-                                    title="Ver">
-                                     <i class="fas fa-eye"></i>
-                                 </a>
-                                 <a href="{{ route('users.edit', $user->id) }}" 
-                                    class="btn btn-sm btn-warning" 
-                                    title="Editar">
-                                     <i class="fas fa-edit"></i>
-                                 </a>
+                                <a href="{{ route('users.show', $user->id) }}" class="btn btn-sm btn-info" title="Ver">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ route('users.edit', $user->id) }}" class="btn btn-sm btn-warning" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
                                 <form action="{{ route('users.destroy', $user->id) }}" method="POST" style="display:inline;">
                                     @csrf
                                     @method('DELETE')
@@ -52,74 +74,68 @@
                         @endforeach
                     </tbody>
                 </table>
+                
+                <!-- Paginación -->
+                <div class="mt-4">
+                    {{ $users->links() }}
+                </div>
+                <div class="mt-4">
+                    {{ __('Showing') }} {{ $users->firstItem() }} {{ __('to') }} {{ $users->lastItem() }}
+                    {{ __('of') }} {{ $users->total() }} {{ __('results') }}
+                </div>
             </div>
         </div>
     </div>
-</div>    
 </div>
 @endsection
 
-@section('css')
-<!-- Incluir los estilos de DataTables -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap4.min.css">
-@endsection
-
 @section('js')
-<!-- Incluir los scripts de DataTables -->
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap4.min.js"></script>
-<!-- SweetAlert2 -->
+<!-- SweetAlert2 para confirmación de eliminación y mensajes de éxito -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<!-- Inicializar DataTables -->
 <script>
-    $(document).ready(function() {
-        $('#usersTable').DataTable({
-            "language": {
-                "url": "//cdn.datatables.net/plug-ins/1.10.16/i18n/Spanish.json"
-            }
+    document.addEventListener('DOMContentLoaded', function () {
+        // Manejo de eliminación con SweetAlert2
+        document.querySelectorAll('.delete-user').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const form = this.closest('form');
+                
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: "¡No podrás revertir esta acción!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
         });
-
-            // Manejo de eliminación con SweetAlert2
-    $(document).on('click', '.delete-user', function(e) {
-        e.preventDefault();
-        const form = $(this).closest('form');
         
-        Swal.fire({
-            title: '¿Estás seguro?',
-            text: "¡No podrás revertir esta acción!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                form.submit();
-            }
-        });
-    });
-
-             // Mostrar mensaje de éxito con SweetAlert2
+        // Mostrar mensaje de éxito con SweetAlert2
         @if(session('success'))
-            Swal.fire({
-                icon: 'success',
-                title: '¡Éxito!',
-                text: '{{ session('success') }}',
-                showConfirmButton: false,
-                timer: 3000
-            });
+        Swal.fire({
+            icon: 'success',
+            title: '¡Éxito!',
+            text: '{{ session('success') }}',
+            showConfirmButton: false,
+            timer: 3000
+        });
         @endif
-
+        
         @if(session('error'))
-            Swal.fire({
-                icon: 'error',
-                title: '¡Error!',
-                text: '{{ session('error') }}',
-                showConfirmButton: false,
-                timer: 3000
-            });
+        Swal.fire({
+            icon: 'error',
+            title: '¡Error!',
+            text: '{{ session('error') }}',
+            showConfirmButton: false,
+            timer: 3000
+        });
         @endif
     });
 </script>

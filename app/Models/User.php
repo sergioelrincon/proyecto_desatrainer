@@ -9,54 +9,57 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Builder;
+
 
 class User extends Authenticatable
 {
     use HasApiTokens;
-
+    
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
     use HasProfilePhoto;
     use Notifiable;
     use TwoFactorAuthenticatable;
-
+    
+    
     /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
+    * The attributes that are mass assignable.
+    *
+    * @var array<int, string>
+    */
     protected $fillable = [
         'name',
         'email',
         'password',
     ];
-
+    
     /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
+    * The attributes that should be hidden for serialization.
+    *
+    * @var array<int, string>
+    */
     protected $hidden = [
         'password',
         'remember_token',
         'two_factor_recovery_codes',
         'two_factor_secret',
     ];
-
+    
     /**
-     * The accessors to append to the model's array form.
-     *
-     * @var array<int, string>
-     */
+    * The accessors to append to the model's array form.
+    *
+    * @var array<int, string>
+    */
     protected $appends = [
         'profile_photo_url',
     ];
-
+    
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    * Get the attributes that should be cast.
+    *
+    * @return array<string, string>
+    */
     protected function casts(): array
     {
         return [
@@ -64,4 +67,23 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    
+    // Scope para ordenar por un campo
+    public function scopeOrderByField(Builder $query, $field, $direction = 'asc')
+    {
+        return $query->orderBy($field, $direction);
+    }
+    
+    // Scope para filtrar por nombre
+    public function scopeFilterByName(Builder $query, $name)
+    {
+        return $query->where('name', 'like', "%{$name}%");
+    }
+    
+    // Scope para filtrar por email
+    public function scopeFilterByEmail(Builder $query, $email)
+    {
+        return $query->where('email', 'like', "%{$email}%");
+    }
+    
 }
