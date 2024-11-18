@@ -78,11 +78,16 @@ class UserController extends Controller
      */
     public function update(UserRequest $request, User $user)
     {
-        $user->update([
+        $userData = [
             'name' => $request->name,
             'email' => $request->email,
-            'password' => bcrypt($request->password),
-        ]);
+        ];
+
+        if ($request->filled('password')) {
+            $userData['password'] = bcrypt($request->password);
+        }
+
+        $user->update($userData);
 
         return redirect()->route('users.index')->with('success', 'Usuario actualizado correctamente.');
     }

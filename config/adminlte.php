@@ -285,8 +285,8 @@ return [
     */
     
     'laravel_asset_bundling' => false,
-    'laravel_css_path' => 'css/app.css',
-    'laravel_js_path' => 'js/app.js',
+    'laravel_css_path' => 'resources/css/app.css',
+    'laravel_js_path' => 'resources/js/app.js',
     
     /*
     |--------------------------------------------------------------------------
@@ -314,7 +314,9 @@ return [
                     'url' => 'admin/users',
                 ]
             ],
-        ],        
+        
+        ],    
+        
     ],
     /*
     // Navbar items:
@@ -453,7 +455,7 @@ return [
             ],
         ],
         'Select2' => [
-            'active' => false,
+            'active' => true,
             'files' => [
                 [
                     'type' => 'js',
@@ -478,12 +480,12 @@ return [
             ],
         ],
         'Sweetalert2' => [
-            'active' => false,
+            'active' => true,
             'files' => [
                 [
                     'type' => 'js',
                     'asset' => false,
-                    'location' => '//cdn.jsdelivr.net/npm/sweetalert2@8',
+                    'location' => '//cdn.jsdelivr.net/npm/sweetalert2@11',
                 ],
             ],
         ],
@@ -549,6 +551,6 @@ return [
         |
         */
         
-        'livewire' => false,
+        'livewire' => true,
     ];
     

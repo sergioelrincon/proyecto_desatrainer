@@ -53,17 +53,6 @@
                     </div>
                 </div>
             </div>
-            <div class="card-footer">
-                <form action="{{ route('users.destroy', $user->id) }}" method="POST" 
-                      style="display: inline-block;" 
-                      onsubmit="return confirm('¿Estás seguro de querer eliminar este usuario?');">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fas fa-trash"></i> Eliminar Usuario
-                    </button>
-                </form>
-            </div>
         </div>
     </div>
 </div>
@@ -71,16 +60,10 @@
 
 @section('css')
     <style>
-        .profile-user-img {
-            width: 150px;
-            height: 150px;
-            object-fit: cover;
-        }
     </style>
 @stop
 
 @section('js')
     <script>
-        console.log('Vista de detalles de usuario cargada.');
     </script>
 @stop
