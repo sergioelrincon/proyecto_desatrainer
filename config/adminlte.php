@@ -315,8 +315,21 @@ return [
                 ]
             ],
         
-        ],    
-        
+        ],
+        [
+            'text' => 'Gestión de Escenarios',
+            'icon' => 'fas fa-layer-group',
+            'submenu' => [
+                [
+                    'text' => 'Categorías',
+                    'url' => 'admin/categories',
+                ],
+                [
+                    'text' => 'Escenarios',
+                    'url' => 'admin/scenarios',
+                ]
+            ],
+        ]  
     ],
     /*
     // Navbar items:

@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ScenarioController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -24,5 +26,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         })->name('dashboard');
 
         Route::resource('users', UserController::class);
+        Route::resource('categories', CategoryController::class);
+        Route::resource('scenarios', ScenarioController::class);
+
 
 });
