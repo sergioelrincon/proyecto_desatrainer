@@ -284,7 +284,7 @@ return [
     |
     */
     
-    'laravel_asset_bundling' => false,
+    'laravel_asset_bundling' => "vite",
     'laravel_css_path' => 'resources/css/app.css',
     'laravel_js_path' => 'resources/js/app.js',
     
