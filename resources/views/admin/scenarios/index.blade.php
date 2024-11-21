@@ -86,6 +86,16 @@
                                 <a href="{{ route('scenarios.edit', $scenario->id) }}" class="btn btn-sm btn-warning" title="Editar">
                                     <i class="fas fa-edit"></i>
                                 </a>
+                               {{-- <a href="{{ route('instructions.index', ['scenario_id' => $scenario->id]) }}" 
+                                    class="btn btn-sm btn-secondary" 
+                                    title="Ver instrucciones">
+                                     <i class="fas fa-eye"></i> Ver instrucciones
+                                 </a>
+                                 <a href="{{ route('instructions.create', ['scenario_id' => $scenario->id]) }}" 
+                                    class="btn btn-sm btn-success" 
+                                    title="Crear instrucción">
+                                     <i class="fas fa-plus"></i> Nueva Instrucción
+                                 </a> --}}
                                 <form action="{{ route('scenarios.destroy', $scenario->id) }}" method="POST" style="display:inline;">
                                     @csrf
                                     @method('DELETE')
