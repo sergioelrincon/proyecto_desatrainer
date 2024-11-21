@@ -19,6 +19,12 @@ class Scenario extends Model
     {
         return $this->belongsTo(Category::class);
     }
+
+    // Relación con Instruction
+    public function instructions()
+    {
+        return $this->hasMany(Instruction::class);
+    }
     
     
     // Scopes para filtros y ordenamiento
