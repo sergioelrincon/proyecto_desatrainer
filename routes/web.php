@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ScenarioController;
+use App\Http\Controllers\Admin\InstructionController;
+use App\Http\Controllers\Admin\TransitionController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -26,8 +28,15 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         })->name('dashboard');
 
         Route::resource('users', UserController::class);
+        
         Route::resource('categories', CategoryController::class);
+
         Route::resource('scenarios', ScenarioController::class);
+
+        Route::resource('instructions', InstructionController::class);
+        Route::delete('instructions/{instruction}/delete-audio', [InstructionController::class, 'deleteAudio'])->name('instructions.delete-audio');
+
+        Route::resource('transitions', TransitionController::class);
 
 
 });

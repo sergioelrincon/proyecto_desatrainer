@@ -327,7 +327,17 @@ return [
                 [
                     'text' => 'Escenarios',
                     'url' => 'admin/scenarios',
+                ],
+                
+                [
+                    'text' => 'Instrucciones',
+                    'url' => 'admin/instructions',
+                ],
+                [
+                    'text' => 'Transiciones',
+                    'url' => 'admin/transitions',
                 ]
+                
             ],
         ]  
     ],
@@ -448,7 +458,7 @@ return [
     
     'plugins' => [
         'Datatables' => [
-            'active' => false,
+            'active' => true,
             'files' => [
                 [
                     'type' => 'js',
