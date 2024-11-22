@@ -6,8 +6,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ScenarioController;
 use App\Http\Controllers\Admin\InstructionController;
 use App\Http\Controllers\Admin\TransitionController;
-use App\Http\Controllers\Admin\DesaTrainerController;
-use App\Http\Controllers\Admin\DesaButtonController;
+use App\Http\Controllers\Admin\DesatrainerController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -42,6 +41,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::resource('transitions', TransitionController::class);
         */
 
-        Route::resource('desa-trainers', DesaTrainerController::class);
+        Route::resource('desa-trainers', DesatrainerController::class);
 
 });

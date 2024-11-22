@@ -20,7 +20,7 @@ class DesaTrainer extends Model
 
     public function buttons()
     {
-        return $this->hasMany(DESAButton::class);
+        return $this->hasMany(DesaButton::class);
     }
 
     public function scenarios()

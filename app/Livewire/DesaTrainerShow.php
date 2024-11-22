@@ -3,12 +3,12 @@
 namespace App\Livewire;
 
 use Livewire\Component;
-use App\Models\DESATrainer;
-use App\Models\DESAButton;
+use App\Models\DesaTrainer;
+use App\Models\DesaButton;
 
-class DESATrainerShow extends Component
+class DesaTrainerShow extends Component
 {
-    public DESATrainer $desaTrainer;
+    public DesaTrainer $desaTrainer;
     public $showButtonForm = false;
     public $buttonLabel = '';
     public $buttonArea = [];
@@ -34,7 +34,7 @@ class DESATrainerShow extends Component
         'buttonColor.regex' => 'El color debe ser un valor hexadecimal válido.',
     ];
     
-    public function mount(DESATrainer $desaTrainer)
+    public function mount(DesaTrainer $desaTrainer)
     {
         $this->desaTrainer = $desaTrainer;
     }
@@ -59,7 +59,7 @@ class DESATrainerShow extends Component
         
         try {
             if ($this->editingButton) {
-                $button = DESAButton::find($this->editingButton);
+                $button = DesaButton::find($this->editingButton);
                 $button->update([
                     'label' => $this->buttonLabel,
                     'area' => $this->buttonArea,
@@ -67,7 +67,7 @@ class DESATrainerShow extends Component
                     'is_blinking' => $this->isBlinking
                 ]);
             } else {
-                DESAButton::create([
+                DesaButton::create([
                     'desa_trainer_id' => $this->desaTrainer->id,
                     'label' => $this->buttonLabel,
                     'area' => $this->buttonArea,
@@ -93,7 +93,7 @@ class DESATrainerShow extends Component
     
     public function editButton($buttonId)
     {
-        $button = DESAButton::findOrFail($buttonId);
+        $button = DesaButton::findOrFail($buttonId);
         
         $this->editingButton = $buttonId;
         $this->buttonLabel = $button->label;
@@ -114,7 +114,7 @@ class DESATrainerShow extends Component
     public function deleteButton($buttonId)
     {
         try {
-            $button = DESAButton::findOrFail($buttonId);
+            $button = DesaButton::findOrFail($buttonId);
             $button->delete();
             
             $this->desaTrainer->refresh();

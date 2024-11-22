@@ -7,7 +7,7 @@ use App\Models\Transition;
 use App\Models\Instruction;
 use Illuminate\Http\Request;
 use App\Models\Scenario;
-use App\Models\DESAButton;
+use App\Models\DesaButton;
 
 
 class TransitionController extends Controller
@@ -43,7 +43,7 @@ class TransitionController extends Controller
 
         $instructions = Instruction::pluck('title', 'id');
         $triggerTypes = Transition::TRIGGER_TYPES;
-        $desaButtons = DESAButton::pluck('label', 'id');
+        $desaButtons = DesaButton::pluck('label', 'id');
 
         $desaButtons = collect();
     

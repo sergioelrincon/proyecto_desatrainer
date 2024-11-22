@@ -54,7 +54,7 @@ class Transition extends Model
     /*
     public function desaButton()
     {
-        return $this->belongsTo(DESAButton::class);
+        return $this->belongsTo(DesaButton::class);
     }
     */
 
