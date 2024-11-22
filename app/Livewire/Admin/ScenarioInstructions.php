@@ -49,7 +49,7 @@ class ScenarioInstructions extends Component
     protected $messages = [
         'title.required' => 'El campo título es obligatorio.',
         'title.min' => 'El título debe tener al menos 3 caracteres.',
-        //'content.required' => 'El campo contenido es obligatorio.',
+        'content.required' => 'El campo contenido es obligatorio.',
         'audio_file.mimes' => 'El archivo de audio debe ser de tipo mp3 o wav.',
         'audio_file.max' => 'El archivo de audio no debe exceder los 10MB.',
     ];
@@ -187,6 +187,7 @@ class ScenarioInstructions extends Component
     private function resetForm()
     {
         $this->reset(['title', 'content', 'audio_file', 'editingInstructionId', 'removeAudio']);
+        $this->resetValidation(); // Añade esta línea para limpiar los errores de validación
     }
     
     public function render()

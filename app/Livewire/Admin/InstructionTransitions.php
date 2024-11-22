@@ -226,6 +226,7 @@ class InstructionTransitions extends Component
                     $this->timeSeconds = null;
                     $this->desaButtonId = null;
                     $this->loopCount = null;
+                    $this->resetValidation(); // Añade esta línea para limpiar los errores de validación
                 }
                 
                 public function render()
