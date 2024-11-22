@@ -43,9 +43,9 @@ class TransitionController extends Controller
 
         $instructions = Instruction::pluck('title', 'id');
         $triggerTypes = Transition::TRIGGER_TYPES;
-        //$desaButtons = DESAButton::pluck('label', 'id');
+        $desaButtons = DESAButton::pluck('label', 'id');
 
-        //$desaButtons = collect();
+        $desaButtons = collect();
     
         if ($selectedInstruction) {
             $instruction = Instruction::with('scenario.desaTrainer.buttons')->find($selectedInstruction);
@@ -56,16 +56,23 @@ class TransitionController extends Controller
             $instructions = Instruction::where('scenario_id', $instruction->scenario_id)->pluck('title', 'id');
         }
 
-        return view('admin.transitions.create', compact('instructions', 'triggerTypes',  'selectedInstruction'));
+        return view('admin.transitions.create', compact('instructions', 'triggerTypes',  'selectedInstruction', 'desaButtons'));
     }
     
     public function edit(Transition $transition)
     {
-        $instructions = Instruction::pluck('title', 'id');
+        $scenario = $transition->fromInstruction->scenario;
+    
+        // Obtener solo las instrucciones del mismo escenario
+        $instructions = Instruction::where('scenario_id', $scenario->id)
+            ->pluck('title', 'id');
         $triggerTypes = Transition::TRIGGER_TYPES;
-       // $desaButtons = DESAButton::pluck('label', 'id');
+        $desaButtons = collect();
+        if ($scenario->desaTrainer) {
+            $desaButtons = $scenario->desaTrainer->buttons->pluck('label', 'id');
+        }
         
-        return view('admin.transitions.edit', compact('transition', 'instructions', 'triggerTypes'));
+        return view('admin.transitions.edit', compact('transition', 'instructions', 'triggerTypes', 'desaButtons'));
     }
 
 

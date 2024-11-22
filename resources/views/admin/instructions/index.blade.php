@@ -106,7 +106,7 @@
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 <!-- Add view transitions -->
-                                {{--<a href="{{ route('transitions.index', ['from_instruction_id' => $instruction->id]) }}" class="btn btn-sm btn-secondary" title="Ver transiciones">
+                                <a href="{{ route('transitions.index', ['from_instruction_id' => $instruction->id]) }}" class="btn btn-sm btn-secondary" title="Ver transiciones">
                                     <i class="fas fa-eye
                                     "></i> Transiciones
                                 </a>
@@ -116,8 +116,7 @@
                                     title="Añadir transición">
                                      <i class="fas fa-plus"></i> Transición
                                  </a>
-                                  --}}
-                                
+                                  
                                 <form action="{{ route('instructions.destroy', $instruction->id) }}" method="POST" style="display:inline;">
                                     @csrf
                                     @method('DELETE')

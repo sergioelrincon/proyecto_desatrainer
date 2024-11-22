@@ -6,6 +6,7 @@ use App\Models\Transition;
 use App\Models\Instruction;
 use Livewire\Component;
 use Livewire\WithPagination;
+use App\Models\DesaButton;
 
 class InstructionTransitions extends Component
 {
@@ -18,6 +19,8 @@ class InstructionTransitions extends Component
     public $search = '';
     public $sortField = 'created_at';
     public $sortDirection = 'desc';
+    public $availableDesaButtons = [];
+
 
     protected $queryString = [
         'search' => ['except' => ''],
@@ -87,6 +90,15 @@ class InstructionTransitions extends Component
     {
         $this->scenario = $scenario;
         $this->loadTransitions();
+        $this->loadDesaButtons();
+    }
+
+    private function loadDesaButtons()
+    {
+        if ($this->scenario->desa_trainer_id) {
+            $this->availableDesaButtons = DesaButton::where('desa_trainer_id', $this->scenario->desa_trainer_id)
+                ->get();
+        }
     }
     
     /*public function loadTransitions()
@@ -233,7 +245,8 @@ class InstructionTransitions extends Component
                 {
                     return view('livewire.admin.instruction-transitions', [
                         'availableInstructions' => $this->scenario->instructions,
-                        'modalId' => 'transitionModal'
+                        'modalId' => 'transitionModal',
+                        'availableDesaButtons' => $this->availableDesaButtons
                     ]);
                 }
             }

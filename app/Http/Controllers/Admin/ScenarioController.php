@@ -7,6 +7,7 @@ use App\Models\Scenario;
 use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Http\Requests\ScenarioRequest; // Asegúrate de importar el request
+use App\Models\Desatrainer;
 
 
 class ScenarioController extends Controller
@@ -36,7 +37,8 @@ class ScenarioController extends Controller
     public function create()
     {
         $categories = Category::pluck('name', 'id');
-        return view('admin.scenarios.create', compact('categories'));
+        $desaTrainers = Desatrainer::pluck('name', 'id');
+        return view('admin.scenarios.create', compact('categories', 'desaTrainers'));
     }
     
     /**
@@ -64,7 +66,8 @@ class ScenarioController extends Controller
     public function edit(Scenario $scenario)
     {
         $categories = Category::pluck('name', 'id');
-        return view('admin.scenarios.edit', compact('scenario', 'categories'));
+        $desaTrainers = Desatrainer::pluck('name', 'id');
+        return view('admin.scenarios.edit', compact('scenario', 'categories', 'desaTrainers'));
     }
     
     /**

@@ -157,7 +157,11 @@
                     <label>Botón DESA</label>
                     <select wire:model="desaButtonId" class="form-control">
                         <option value="">Seleccione un botón</option>
-                        <!-- Aquí deberás agregar las opciones de botones DESA -->
+                        @foreach($availableDesaButtons as $button)
+                            <option value="{{ $button->id }}">
+                                {{ $button->label }} 
+                            </option>
+                        @endforeach
                     </select>
                     @error('desaButtonId') <span class="text-danger">{{ $message }}</span> @enderror
                 </div>

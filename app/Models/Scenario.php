@@ -25,6 +25,12 @@ class Scenario extends Model
     {
         return $this->hasMany(Instruction::class);
     }
+
+    // Relación con DesaTrainer
+    public function desaTrainer()
+    {
+        return $this->belongsTo(DesaTrainer::class);
+    }
     
     
     // Scopes para filtros y ordenamiento

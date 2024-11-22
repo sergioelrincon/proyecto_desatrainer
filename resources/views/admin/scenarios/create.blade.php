@@ -69,6 +69,22 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
+
+                            <div class="form-group">
+                                <label for="desa_trainer_id">DESA Trainer</label>
+                                <select name="desa_trainer_id" 
+                                        class="form-control select2 @error('desa_trainer_id') is-invalid @enderror">
+                                    <option value="">Seleccione un DESA Trainer (Opcional)</option>
+                                    @foreach($desaTrainers as $id => $name)
+                                        <option value="{{ $id }}" {{ old('desa_trainer_id') == $id ? 'selected' : '' }}>
+                                            {{ $name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('desa_trainer_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
                     </div>
                 </div>

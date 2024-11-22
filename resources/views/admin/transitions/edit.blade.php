@@ -102,7 +102,7 @@
                                 </div>
                             </div>
 
-                            {{--<div id="buttonConfig" class="trigger-config" style="display: none;">
+                            <div id="buttonConfig" class="trigger-config" style="display: none;">
                                 <div class="form-group">
                                     <label for="desa_button_id">Botón del DESA</label>
                                     <select name="desa_button_id" 
@@ -119,7 +119,7 @@
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                            </div> --}}
+                            </div>
 
                             <div id="loopConfig" class="trigger-config" style="display: none;">
                                 <div class="form-group">

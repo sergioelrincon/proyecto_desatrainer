@@ -43,6 +43,12 @@
                                         <th>Descripción</th>
                                         <td>{{ $scenario->description ?? 'Sin descripción' }}</td>
                                     </tr>
+                                    @if($scenario->desaTrainer)
+                                        <tr>
+                                            <th>DESA Trainer</th>
+                                            <td>{{ $scenario->desaTrainer->name }}</td>
+                                        </tr>
+                                    @endif
                                     <tr>
                                         <th>Fecha de Creación</th>
                                         <td>{{ $scenario->created_at->format('d/m/Y H:i') }}</td>

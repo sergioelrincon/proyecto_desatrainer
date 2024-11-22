@@ -69,10 +69,11 @@ class Transition extends Model
                     'formatted' => $this->formatSeconds($this->time_seconds),
                 ];
             case 'user_choice':
+                $button = DesaButton::find($this->desa_button_id);
                 return [
                     'type' => 'user_choice',
-                    'button' => $this->desaButton,
-                    'formatted' => $this->desaButton ? $this->desaButton->label : 'Sin botón asignado',
+                    'button' => $button,
+                    'formatted' => $button ? $button->label : 'Sin botón asignado',
                 ];
             case 'loop':
                 return [
