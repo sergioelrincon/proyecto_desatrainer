@@ -1,4 +1,5 @@
 import './bootstrap';
+import 'fabric';
 
 //Use summernote (editor de texto)
 $('#content').summernote({

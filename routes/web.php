@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ScenarioController;
 use App\Http\Controllers\Admin\InstructionController;
 use App\Http\Controllers\Admin\TransitionController;
+use App\Http\Controllers\Admin\DesaTrainerController;
+use App\Http\Controllers\Admin\DesaButtonController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -33,10 +35,13 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
         Route::resource('scenarios', ScenarioController::class);
 
+        /*
+        //Esto de momento no se está usando, por usar Livewire dentro de scenarios
         Route::resource('instructions', InstructionController::class);
         Route::delete('instructions/{instruction}/delete-audio', [InstructionController::class, 'deleteAudio'])->name('instructions.delete-audio');
-
         Route::resource('transitions', TransitionController::class);
+        */
 
+        Route::resource('desa-trainers', DesaTrainerController::class);
 
 });

@@ -329,6 +329,8 @@ return [
                     'url' => 'admin/scenarios',
                 ],
                 
+                /*
+                //Esto de momento no se está usando, por usar Livewire dentro de scenarios
                 [
                     'text' => 'Instrucciones',
                     'url' => 'admin/instructions',
@@ -336,6 +338,10 @@ return [
                 [
                     'text' => 'Transiciones',
                     'url' => 'admin/transitions',
+                ],*/
+                [
+                    'text' => 'DESA Trainers',
+                    'url' => 'admin/desa-trainers',
                 ]
                 
             ],
