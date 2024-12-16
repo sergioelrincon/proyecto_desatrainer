@@ -44,3 +44,12 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::resource('desa-trainers', DesatrainerController::class);
 
 });
+
+
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])
+->group(
+    function () {
+        Route::get('scenarios/play', [ScenarioController::class, 'playList'])->name('scenarios.play-list');
+        Route::get('scenarios/{scenario}/play', [ScenarioController::class, 'play'])->name('scenarios.play');    
+    });
+    

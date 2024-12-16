@@ -89,4 +89,34 @@ class ScenarioController extends Controller
         return redirect()->route('scenarios.index')
         ->with('success', 'Escenario eliminado exitosamente.');
     }
+    
+    
+    public function playList(Request $request)
+    {
+        // Obtener todas las categorías
+        $categories = Category::all();
+        
+        // Si la categoría está seleccionada, obtenemos los escenarios de esa categoría
+        if ($request->has('category_id')) {
+            $scenarios = Scenario::where('category_id', $request->category_id)
+            ->with(['category', 'desaTrainer', 'instructions'])
+            ->orderBy('title')
+            ->get();
+            
+            return view('scenarios.play-list', compact('scenarios', 'categories'));
+        }
+        
+        // Si no hay categoría seleccionada, solo mostramos las categorías
+        return view('scenarios.select-category', compact('categories'));
+    }
+    
+    public function play(Scenario $scenario)
+    {
+        if (!$scenario->desaTrainer) {
+            return redirect()->back()->with('error', 'Este escenario no tiene un DESA Trainer asignado.');
+        }
+        
+        return view('scenarios.play', compact('scenario'));
+    }
+    
 }
