@@ -96,17 +96,12 @@ class ScenarioController extends Controller
         // Obtener todas las categorías
         $categories = Category::all();
         
-        // Si la categoría está seleccionada, obtenemos los escenarios de esa categoría
+        // Si la categoría está seleccionada, mostramos la vista con Livewire
         if ($request->has('category_id')) {
-            $scenarios = Scenario::where('category_id', $request->category_id)
-            ->with(['category', 'desaTrainer', 'instructions'])
-            ->orderBy('title')
-            ->get();
-            
-            return view('scenarios.play-list', compact('scenarios', 'categories'));
+            return view('scenarios.play-list', compact('categories'));
         }
         
-        // Si no hay categoría seleccionada, solo mostramos las categorías
+        // Si no hay categoría seleccionada, mostramos la vista de selección
         return view('scenarios.select-category', compact('categories'));
     }
     

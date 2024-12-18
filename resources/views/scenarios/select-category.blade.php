@@ -1,6 +1,6 @@
 @extends('adminlte::public')
 
-@section('title', 'Seleccionar Categoría')
+@section('title', 'DesaTrainers')
 
 @section('content_header')
     <h1><strong>Desa</strong>Trainer</h1>

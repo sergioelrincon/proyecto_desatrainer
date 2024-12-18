@@ -1,14 +1,21 @@
 <div>
     <!-- Header con información del escenario -->
     <div class="card mb-4">
-        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h3 class="mb-0">
-                <i class="fas fa-play-circle"></i> 
-                {{ $scenario->title }}
-            </h3>
-            <a href="{{ route('scenarios.play-list') }}" class="">
-                <x-button><i class="fas fa-arrow-left"></i> Volver</x-button>
-            </a>
+        <div class="card-header bg-gray text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="mb-0 card-title">
+                    <i class="fas fa-play-circle"></i> 
+                    {{ $scenario->title }}
+                </h3>
+                <div class="card-tools d-flex align-items-center gap-2">
+                    <a href="{{ route('scenarios.play-list', ['category_id' => $scenario->category_id]) }}">
+                        <x-button><i class="fas fa-arrow-left"></i> Volver</x-button>
+                    </a>
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-minus text-white"></i>
+                    </button>
+                </div>
+            </div>
         </div>
         <div class="card-body">
             <div class="row">
@@ -66,7 +73,7 @@
     
     @if($isPlaying && $currentInstructionId)
     <div class="card">
-        <div class="card-header bg-info text-white">
+        <div class="card-header bg-gray text-white">
             <h5 class="mb-0">Instrucción Actual</h5>
         </div>
         <div class="card-body">

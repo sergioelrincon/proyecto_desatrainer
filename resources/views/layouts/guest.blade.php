@@ -25,7 +25,7 @@
                     <div class="flex">
                         <a href="{{ url('/') }}" class="flex items-center">
                             <i class="fas fa-heartbeat text-2xl text-green-500"></i>
-                            <span class="ml-2 font-bold">Desa</span>Trainer
+                            <span class="ml-2 font-bold"><strong>Desa</strong></span>Trainer
                         </a>
                     </div>
                 </div>
