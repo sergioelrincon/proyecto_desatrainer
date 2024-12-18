@@ -6,8 +6,8 @@
                 <i class="fas fa-play-circle"></i> 
                 {{ $scenario->title }}
             </h3>
-            <a href="{{ route('scenarios.play-list') }}" class="btn btn-outline-light btn-sm">
-                <i class="fas fa-arrow-left"></i> Volver
+            <a href="{{ route('scenarios.play-list') }}" class="">
+                <x-button><i class="fas fa-arrow-left"></i> Volver</x-button>
             </a>
         </div>
         <div class="card-body">
@@ -216,27 +216,27 @@
         });
     }
     
-
-        let audioPlayer = null;
-        let progressBarElement = null;
-        
-        function stopCurrentAudio() {
-            if (audioPlayer) {
-                audioPlayer.pause();
-                audioPlayer.removeAttribute('src');
-                audioPlayer.load();
-                audioPlayer = null;
-            }
-            removeProgressBar();
+    
+    let audioPlayer = null;
+    let progressBarElement = null;
+    
+    function stopCurrentAudio() {
+        if (audioPlayer) {
+            audioPlayer.pause();
+            audioPlayer.removeAttribute('src');
+            audioPlayer.load();
+            audioPlayer = null;
         }
-        
-        function removeProgressBar() {
-            if (progressBarElement) {
-                progressBarElement.remove();
-                progressBarElement = null;
-            }
+        removeProgressBar();
+    }
+    
+    function removeProgressBar() {
+        if (progressBarElement) {
+            progressBarElement.remove();
+            progressBarElement = null;
         }
-
+    }
+    
     function setupAudioHandling() {
         function updateProgressBar() {
             if (!audioPlayer || !progressBarElement) return;
@@ -458,7 +458,7 @@
 
 @push('css')
 <style>
-     .audio-indicator {
+    .audio-indicator {
         display: flex;
         align-items: center;
         gap: 10px;
@@ -491,7 +491,7 @@
         font-size: 1.1rem;
         line-height: 1.6;
     }
-
+    
     .audio-progress {
         margin-top: 1rem;
     }

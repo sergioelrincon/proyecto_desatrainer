@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('adminlte::public')
 
 @section('title', 'Simulación: ' . $scenario->title)
 
