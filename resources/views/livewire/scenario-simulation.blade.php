@@ -51,6 +51,14 @@
         
         <!-- Panel derecho: Controles e instrucción actual -->
         <div class="col-md-4">
+            <!-- Show error -->
+            @if($errorState)
+            <div class="alert alert-danger">
+                {{ $errorState }}
+            </div>
+            @endif
+            
+            @if($this->hasTransitions())
             <div class="card mb-3">
                 <div class="card-body">
                     @if(!$isPlaying)
@@ -70,6 +78,13 @@
             @endif
         </div>
     </div>
+    @else
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i>
+        Este escenario no tiene transiciones configuradas. Por favor, configure las transiciones antes de iniciar la simulación.
+    </div>
+    @endif
+    
     
     @if($isPlaying && $currentInstructionId)
     <div class="card">

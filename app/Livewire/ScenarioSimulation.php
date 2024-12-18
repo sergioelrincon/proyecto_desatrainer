@@ -17,12 +17,32 @@ class ScenarioSimulation extends Component
     public $currentTransitionId = null; //transición actual
     public $isPlaying = false; //estado de la simulación
     public $audioPlaying = false; //estado de reproducción de audio
-    public $loopCounts = [];    
+    public $loopCounts = [];  
+    public $errorState = null;
+    public $simulationCompleted = false;
+
+    
     
     // Método que se ejecuta al montar el componente
     public function mount(Scenario $scenario)
     {
         $this->scenario = $scenario;
+        
+    }
+    
+    protected function handleError($message) {
+        $this->errorState = $message;
+        $this->stopSimulation();
+        $this->dispatch('simulationError', $message);
+    }
+    
+    protected function validateTransition($transition)
+    {
+        if (!$transition || !$transition->from_instruction_id) {
+            $this->handleError('Transición inválida');
+            return false;
+        }
+        return true;
     }
     
     // Inicia la simulación del escenario
@@ -42,9 +62,20 @@ class ScenarioSimulation extends Component
         })
         ->first();
         
+        if (!$this->validateTransition($firstTransition)) {
+            return;
+        }
+        
         if ($firstTransition) {
             $this->executeTransition($firstTransition);
         }
+    }
+    
+    public function hasTransitions()
+    {
+        return Transition::whereHas('fromInstruction', function($query) {
+            $query->where('scenario_id', $this->scenario->id);
+        })->exists();
     }
     
     protected function executeTransition($transition)
@@ -144,7 +175,7 @@ class ScenarioSimulation extends Component
                         break;
                     }
                     
-                }
+                } 
                 
                 // Maneja cuando se presiona un botón
                 #[On('buttonPressed')]
