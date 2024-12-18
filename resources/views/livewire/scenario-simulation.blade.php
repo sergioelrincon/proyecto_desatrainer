@@ -56,14 +56,14 @@
                     @if(!$isPlaying)
                     <button 
                     wire:click="startSimulation"
-                    class="btn btn-success btn-lg btn-block mb-3"
+                    class="btn btn-success btn-md mb-3 w-100"
                     >
                     <i class="fas fa-play"></i> Iniciar Simulación
                 </button>
                 @else
                 <button 
                 wire:click="stopSimulation"
-                class="btn btn-danger btn-lg btn-block mb-3"
+                class="btn btn-danger btn-md mb-3 w-100"
                 >
                 <i class="fas fa-stop"></i> Detener Simulación
             </button>
@@ -74,7 +74,14 @@
     @if($isPlaying && $currentInstructionId)
     <div class="card">
         <div class="card-header bg-gray text-white">
-            <h5 class="mb-0">Instrucción Actual</h5>
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Instrucción Actual</h5>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-minus text-white"></i>
+                    </button>
+                </div>
+            </div>
         </div>
         <div class="card-body">
             <div class="current-instruction">
