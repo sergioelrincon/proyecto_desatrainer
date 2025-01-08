@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\ScenarioController;
 use App\Http\Controllers\Admin\InstructionController;
 use App\Http\Controllers\Admin\TransitionController;
 use App\Http\Controllers\Admin\DesatrainerController;
+use App\Http\Controllers\Admin\GroupController;
+use App\Http\Middleware\CheckScenarioAccess;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -29,6 +31,8 @@ Route::middleware([
             })->name('dashboard');
             
             Route::resource('users', UserController::class);
+
+            Route::resource('groups', GroupController::class);
             
             Route::resource('categories', CategoryController::class);
             
@@ -54,9 +58,10 @@ Route::middleware([
         Route::get('scenarios/{scenario}/play', [ScenarioController::class, 'play'])->name('scenarios.play');    
         });
         */
-        
-        
-        Route::get('/', [ScenarioController::class, 'playList'])->name('home');
-        Route::get('/scenarios/play', [ScenarioController::class, 'playList'])->name('scenarios.play-list');
-        Route::get('/scenarios/{scenario}/play', [ScenarioController::class, 'play'])->name('scenarios.play');
+
+        Route::middleware(CheckScenarioAccess::class)->group(function () {
+            Route::get('/', [ScenarioController::class, 'playList'])->name('home');
+            Route::get('/scenarios/play', [ScenarioController::class, 'playList'])->name('scenarios.play-list');
+            Route::get('/scenarios/{scenario}/play', [ScenarioController::class, 'play'])->name('scenarios.play');
+        });
         

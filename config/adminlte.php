@@ -312,7 +312,11 @@ return [
                 [
                     'text' => 'Usuarios',
                     'url' => 'admin/users',
-                ]
+                ],
+                [
+                    'text' => 'Grupos',
+                    'url' => 'admin/groups',
+                ],
             ],
         
         ],

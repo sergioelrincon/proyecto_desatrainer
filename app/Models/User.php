@@ -85,5 +85,10 @@ class User extends Authenticatable
     {
         return $query->where('email', 'like', "%{$email}%");
     }
+
+    public function groups()
+    {
+        return $this->belongsToMany(Group::class);
+    }
     
 }

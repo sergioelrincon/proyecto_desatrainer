@@ -61,37 +61,47 @@ class ScenariosList extends Component
     * Construye la consulta con los filtros aplicados
     * Retorna la vista con los datos necesarios
     */
-   public function render()
-   {
-       // Iniciamos la consulta base
-       $scenarios = Scenario::query()
-           // Filtramos por la categoría seleccionada
-           ->where('category_id', $this->categoryId)
-           // Cargamos las relaciones necesarias
-           ->with(['category', 'desaTrainer', 'instructions'])
-           // Si hay término de búsqueda, filtramos por título o descripción
-           ->when($this->search, function($query) {
-               return $query->where(function($q) {
-                   $q->where('title', 'LIKE', '%' . $this->search . '%')
-                     ->orWhere('description', 'LIKE', '%' . $this->search . '%');
-               });
-           })
-           // Si hay DESA Trainer seleccionado, filtramos por él
-           ->when($this->desaTrainerId, function($query) {
-               return $query->where('desa_trainer_id', $this->desaTrainerId);
-           })
-           // Ordenamos los resultados por título
-           ->orderBy('title')
-           // Paginamos los resultados, 6 por página
-           ->paginate(6);
-
-       // Obtenemos todos los DESA Trainers para el selector
-       $desaTrainers = DesaTrainer::all();
-
-       // Retornamos la vista con los datos necesarios
-       return view('livewire.scenarios-list', [
-           'scenarios' => $scenarios,
-           'desaTrainers' => $desaTrainers,
-       ]);
-   }
+    public function render()
+    {
+        // Iniciamos la consulta base
+        $scenariosQuery = Scenario::query()
+            // Filtramos por la categoría seleccionada
+            ->where('category_id', $this->categoryId)
+            // Cargamos las relaciones necesarias
+            ->with(['category', 'desaTrainer', 'instructions']);
+    
+        // Si hay término de búsqueda, filtramos por título o descripción
+        if ($this->search) {
+            $scenariosQuery->where(function($q) {
+                $q->where('title', 'LIKE', '%' . $this->search . '%')
+                  ->orWhere('description', 'LIKE', '%' . $this->search . '%');
+            });
+        }
+    
+        // Si hay DESA Trainer seleccionado, filtramos por él
+        if ($this->desaTrainerId) {
+            $scenariosQuery->where('desa_trainer_id', $this->desaTrainerId);
+        }
+    
+        // Si hay usuario autenticado, filtramos por sus grupos
+        if ($user = auth()->user()) {
+            $scenariosQuery->whereHas('groups', function($query) use ($user) {
+                $query->whereIn('groups.id', $user->groups->pluck('id'));
+            });
+        }
+    
+        // Ordenamos y paginamos los resultados
+        $scenarios = $scenariosQuery
+            ->orderBy('title')
+            ->paginate(6);
+    
+        // Obtenemos todos los DESA Trainers para el selector
+        $desaTrainers = DesaTrainer::all();
+    
+        // Retornamos la vista con los datos necesarios
+        return view('livewire.scenarios-list', [
+            'scenarios' => $scenarios,
+            'desaTrainers' => $desaTrainers,
+        ]);
+    }  
 }

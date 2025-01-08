@@ -54,4 +54,9 @@ class Scenario extends Model
         }
         return $query;
     }
+
+    public function groups()
+    {
+        return $this->belongsToMany(Group::class);
+    }
 }
