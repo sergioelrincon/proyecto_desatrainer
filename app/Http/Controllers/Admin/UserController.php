@@ -9,6 +9,7 @@ use App\Http\Requests\UserRequest;
 use App\Models\Group;
 
 
+
 class UserController extends Controller
 {
     /**
@@ -50,11 +51,16 @@ class UserController extends Controller
     */
     public function store(UserRequest $request)
     {
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => bcrypt($request->password),
         ]);
+
+          // Asignar grupos si existen
+          if ($request->has('groups')) {
+            $user->groups()->attach($request->groups);
+        }
         
         return redirect()->route('users.index')->with('success', 'Usuario creado correctamente.');
     }
@@ -64,6 +70,7 @@ class UserController extends Controller
     */
     public function show(User $user)
     {
+        $user->load(['roles', 'groups']); // Cargar relaciones
         return view('admin.users.show', compact('user'));
     }
     
