@@ -47,6 +47,8 @@
                                     Email @if(request('sortField') == 'email') <i class="fa fa-sort-{{ request('sortDirection') == 'asc' ? 'up' : 'down' }}"></i> @endif
                                 </a>
                             </th>
+                            <th>Grupo</th>
+                            {{-- <th>Rol</th> --}}
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -55,6 +57,16 @@
                         <tr>
                             <td>{{ $user->name }}</td>
                             <td>{{ $user->email }}</td>
+                            <td> 
+                                 @foreach($user->groups as $group)
+                                    <span class="badge badge-warning mr-1">{{ $group->name }}</span>
+                                @endforeach
+                            </td>
+                           {{--}} <td>
+                                @foreach($user->roles as $role)
+                                    <span class="badge badge-info mr-1">{{ $role->name }}</span>
+                                @endforeach
+                            </td> --}}
                             <td>
                                 <a href="{{ route('users.show', $user->id) }}" class="btn btn-sm btn-info" title="Ver">
                                     <i class="fas fa-eye"></i>
