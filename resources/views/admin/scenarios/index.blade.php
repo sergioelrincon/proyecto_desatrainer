@@ -66,15 +66,17 @@
                                 </a>
                             </th>
                             <th>Descripción</th>
+                            <th>Dispositivo</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($scenarios as $scenario)
                         <tr>
-                            <td>{{ $scenario->title }}</td>
+                            <td>{{ $scenario->title }}</td> 
                             <td>{{ $scenario->category->name }}</td>
-                            <td>{{ Str::limit($scenario->description, 50) }}</td>
+                            <td>{!! $scenario->description !!}</td>
+                            <td>{{ $scenario->desaTrainer->name ?? 'Sin trainer' }}</td>
                             <td>
                                 <a href="{{ route('scenarios.show', $scenario->id) }}" 
                                     class="btn btn-sm btn-info" 

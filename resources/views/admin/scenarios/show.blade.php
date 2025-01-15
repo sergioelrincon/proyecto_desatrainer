@@ -41,7 +41,7 @@
                                     </tr>
                                     <tr>
                                         <th>Descripción</th>
-                                        <td>{{ $scenario->description ?? 'Sin descripción' }}</td>
+                                        <td>{!! $scenario->description ?? 'Sin descripción' !!}</td>
                                     </tr>
                                     @if($scenario->desaTrainer)
                                         <tr>

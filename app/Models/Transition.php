@@ -11,7 +11,7 @@ class Transition extends Model
      *
      * @var array
      */
-    protected $fillable = ['from_instruction_id', 'to_instruction_id', 'trigger', 'time_seconds', 'desa_button_id', 'loop_count'];
+    protected $fillable = ['from_instruction_id', 'to_instruction_id', 'trigger', 'time_seconds', 'desa_button_id', 'loop_count', 'is_initial'];
 
     /**
      * Los atributos que deben ser convertidos.
@@ -21,6 +21,7 @@ class Transition extends Model
     protected $casts = [
         'trigger' => 'string',
         'time_seconds' => 'integer',
+        'is_initial' => 'boolean'
     ];
 
     /**

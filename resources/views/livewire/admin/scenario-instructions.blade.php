@@ -30,15 +30,15 @@
                             <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                         @endif
                     </th>
-                    <th wire:click="sortBy('title')" style="cursor: pointer;">
+                    <th width="30%" wire:click="sortBy('title')" style="cursor: pointer;">
                         Título
                         @if ($sortField === 'title')
                             <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                         @endif
                     </th>
-                    <th>Contenido</th>
+                    <th width="30%">Contenido</th>
                     <th>Audio</th>
-                    <th>Acciones</th>
+                    <th width="10%">Acciones</th>
                 </tr>
             </thead>
             <tbody>

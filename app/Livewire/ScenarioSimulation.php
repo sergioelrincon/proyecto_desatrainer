@@ -52,7 +52,7 @@ class ScenarioSimulation extends Component
         $this->loopCounts = [];
         
         // Busca la primera transición (la que no es destino de ninguna otra)
-        $firstTransition = Transition::whereHas('fromInstruction', function($query) {
+       /* $firstTransition = Transition::whereHas('fromInstruction', function($query) {
             $query->where('scenario_id', $this->scenario->id);
         })
         ->whereNotIn('from_instruction_id', function($query) {
@@ -60,7 +60,19 @@ class ScenarioSimulation extends Component
             ->from('transitions')
             ->whereNotNull('to_instruction_id');
         })
+        ->first();*/
+
+
+        $firstTransition = Transition::whereHas('fromInstruction', function($query) {
+            $query->where('scenario_id', $this->scenario->id);
+        })
+        ->where('is_initial', true)
         ->first();
+        
+        if (!$firstTransition) {
+            $this->handleError('No se ha definido una transición inicial');
+            return;
+        }
         
         if (!$this->validateTransition($firstTransition)) {
             return;
