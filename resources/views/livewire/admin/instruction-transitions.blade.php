@@ -1,5 +1,5 @@
 <div>
-    <x-adminlte-card title="Transiciones entre Instrucciones" theme="olive" icon=""
+    <x-adminlte-card title="Flujo de Transiciones" theme="olive" icon=""
     header-class="text-uppercase rounded-bottom border-info" collapsible removable>
     
     <div class="mb-3">
@@ -11,7 +11,7 @@
     <div class="mb-3">
         <div class="input-group">
             <input type="text" class="form-control" placeholder="Buscar por título de instrucción..." 
-                   wire:model.live="search">
+            wire:model.live="search">
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="fas fa-search"></i>
@@ -19,83 +19,123 @@
             </div>
         </div>
     </div>
-
+    
     <div class="table-responsive">
         <table class="table">
             <thead>
                 <tr>
-                    <th wire:click="sortBy('id')" style="cursor: pointer;">
-                        ID
-                        @if ($sortField === 'id')
-                            <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                        @endif
-                    </th>                    
-                    <th wire:click="sortBy('fromInstruction.title')" style="cursor: pointer;">
-                        Desde
-                        @if ($sortField === 'fromInstruction.title')
-                            <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                        @endif
-                    </th>
-                    <th wire:click="sortBy('toInstruction.title')" style="cursor: pointer;">
-                        Hasta
-                        @if ($sortField === 'toInstruction.title')
-                            <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                        @endif
-                    </th>
-                    <th wire:click="sortBy('trigger')" style="cursor: pointer;">
-                        Tipo
-                        @if ($sortField === 'trigger')
-                            <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
-                        @endif
-                    </th>
+                    <th>Paso</th>
+                    <th>Desde</th>
+                    <th>Condición</th>
                     <th>Configuración</th>
-                    <th>Acciones</th>
+                    <th>Siguiente Paso</th>
+                    <th width="10%">Acciones</th>
                 </tr>
             </thead>
             <tbody>
+                @php
+                $stepCount = 0;
+                @endphp
                 @forelse($transitions as $transition)
-                <tr>
-                    <td>{{ $transition->id }}</td>
-                    <td>{{ $transition->fromInstruction->title }}</td>
-                    <td>{{ $transition->toInstruction->title }}</td>
-                    <td><span class="badge badge-{{ $transition->trigger === 'time' ? 'info' : ($transition->trigger === 'user_choice' ? 'success' : 'warning') }}">
-                        {{ $transition->trigger_name }}
-                    </span></td>
-                    <td>
-                        @switch($transition->trigger)
-                        @case('time')
-                        {{ $transition->getTriggerConfigAttribute()['formatted'] }}
-                        @break
-                        @case('user_choice')
-                        Botón: {{ $transition->getTriggerConfigAttribute()['formatted'] }}
-                        @break
-                        @case('loop')
-                        {{ $transition->getTriggerConfigAttribute()['formatted'] }}
-                        @break
-                        @endswitch
+                <tr class="{{ !$transition->is_in_flow ? 'opacity-50 bg-gray-100' : '' }}">
+                    <td class="text-center">
+                        @if($transition->is_in_flow)
+                        @php $stepCount++ @endphp
+                        <span class="badge bg-olive">{{ $stepCount }}</span>
+                        @else
+                        <span class="badge bg-secondary">-</span>
+                        @endif
+                        @if($transition->is_initial)
+                        <span class="badge badge-success d-block mt-1">
+                            <i class="fas fa-flag"></i> Inicial
+                        </span>
+                        @endif
+                        @if(!$transition->is_in_flow)
+                        <span class="badge badge-warning d-block mt-1">
+                            <i class="fas fa-exclamation-triangle"></i> Fuera del flujo
+                        </span>
+                        @endif
                     </td>
                     <td>
-                        <button wire:click="editTransition({{ $transition->id }})" class="btn btn-sm btn-primary">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button wire:click="deleteTransition({{ $transition->id }})" 
-                            class="btn btn-sm btn-danger"
-                            >
-                            <i class="fas fa-trash"></i>
-                        </button>
+                        <div class="d-flex align-items-center">
+                            @if($stepCount === 0)
+                            <span class="badge badge-success mr-2"></span>
+                            @endif
+                            <strong>{{ $transition->fromInstruction->title }}</strong>
+                        </div>
+                        <small class="text-muted">{!! $transition->fromInstruction->content !!}</small>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-column">
+                            <div class="d-flex align-items-center">
+                                @if($transition->trigger === 'loop')
+                                    <i class="fas fa-redo-alt text-warning me-2"></i>
+                                @elseif($transition->trigger === 'time')
+                                    <i class="fas fa-clock text-info me-2"></i>
+                                @else
+                                    <i class="fas fa-hand-pointer text-success me-2"></i>
+                                @endif
+                                <span class="badge badge-{{ $transition->trigger === 'time' ? 'info' : ($transition->trigger === 'user_choice' ? 'success' : 'warning') }}">
+                                    {{ $transition->trigger_name }}
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            @switch($transition->trigger)
+                            @case('time')
+                            <span class="text-info">
+                                <i class="fas fa-stopwatch mr-1"></i>
+                                {{ $transition->getTriggerConfigAttribute()['formatted'] }}
+                            </span>
+                            @break
+                            @case('user_choice')
+                            <span class="text-success">
+                                <i class="fas fa-toggle-on mr-1"></i>
+                                {{ $transition->getTriggerConfigAttribute()['formatted'] }}
+                            </span>
+                            @break
+                            @case('loop')
+                            <span class="text-warning">
+                                <i class="fas fa-sync-alt mr-1"></i>
+                                {{ $transition->getTriggerConfigAttribute()['formatted'] }}
+                            </span>
+                            @break
+                            @endswitch
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-arrow-right text-muted mr-2"></i>
+                            <div>
+                                <strong>{{ $transition->toInstruction->title }}</strong>
+                                <small class="text-muted d-block">{!! $transition->toInstruction->content !!}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            <button wire:click="editTransition({{ $transition->id }})" 
+                                class="btn btn-sm btn-primary">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button wire:click="deleteTransition({{ $transition->id }})" 
+                                class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="text-center">No hay transiciones definidas</td>
+                    <td colspan="6" class="text-center">No hay transiciones definidas</td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </x-adminlte-card>
-
-
 
 <!-- Modal para crear/editar transición -->
 @if($showModal)
@@ -158,9 +198,9 @@
                     <select wire:model="desaButtonId" class="form-control">
                         <option value="">Seleccione un botón</option>
                         @foreach($availableDesaButtons as $button)
-                            <option value="{{ $button->id }}">
-                                {{ $button->label }} 
-                            </option>
+                        <option value="{{ $button->id }}">
+                            {{ $button->label }} 
+                        </option>
                         @endforeach
                     </select>
                     @error('desaButtonId') <span class="text-danger">{{ $message }}</span> @enderror
@@ -174,7 +214,24 @@
                     @error('loopCount') <span class="text-danger">{{ $message }}</span> @enderror
                 </div>
                 @endif
+                
+                <!-- Añadir justo antes del footer del modal -->
+                <div class="form-group">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" 
+                        class="custom-control-input" 
+                        id="is_initial" 
+                        wire:model="isInitial">
+                        <label class="custom-control-label" for="is_initial">
+                            Establecer como transición inicial
+                        </label>
+                    </div>
+                    @error('isInitial') <span class="text-danger">{{ $message }}</span> @enderror
+                </div>
+                
             </div>
+            
+            
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" wire:click="$set('showModal', false)">
                     Cancelar
@@ -217,7 +274,7 @@
                 icon: 'success',
             });
         });
-
+        
     });
 </script>
 @endpush

@@ -21,7 +21,7 @@
                         
                         <dt class="col-sm-3">Descripción:</dt>
                         <dd class="col-sm-9">
-                            {{ $desaTrainer->description ?: 'Sin descripción' }}
+                            {!! $desaTrainer->description ?: 'Sin descripción' !!}
                         </dd>
                     </dl>
                 </div>

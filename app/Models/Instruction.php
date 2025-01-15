@@ -22,9 +22,13 @@ class Instruction extends Model
     }
     
     // Scopes para filtros y ordenamiento
+
     public function scopeOrderByField(Builder $query, $field, $direction = 'asc')
     {
-        return $query->orderBy($field, $direction);
+    if ($field === 'title') {
+        return $query->orderByRaw('CAST(title AS UNSIGNED) ' . $direction);
+    }
+    return $query->orderBy($field, $direction);
     }
     
     public function scopeFilterByTitle(Builder $query, $title)

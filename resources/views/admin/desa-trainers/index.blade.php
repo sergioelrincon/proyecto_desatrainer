@@ -65,7 +65,7 @@
                         <tr>
                             <td>{{ $trainer->name }}</td>
                             <td>{{ $trainer->model }}</td>
-                            <td>{{ Str::limit($trainer->description, 50) }}</td>
+                            <td>{!! $trainer->description !!}</td>
                             <td>
                                 @if($trainer->image)
                                     <img src="{{ Storage::url($trainer->image) }}" 

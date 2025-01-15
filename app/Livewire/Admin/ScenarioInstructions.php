@@ -15,8 +15,8 @@ class ScenarioInstructions extends Component
     public $instructions;
     public $showModal = false;
     public $isEditing = false;
-    public $sortField = 'created_at';
-    public $sortDirection = 'desc';
+    public $sortField = 'title';
+    public $sortDirection = 'asc';
     public $search = '';
 
     
@@ -65,12 +65,15 @@ class ScenarioInstructions extends Component
         $this->instructions = $this->scenario->instructions()
             ->where(function ($query) {
                 $query->where('title', 'like', '%' . $this->search . '%')
-                  ->orWhere('content', 'like', '%' . $this->search . '%');
+                    ->orWhere('content', 'like', '%' . $this->search . '%');
             })
-            ->orderBy($this->sortField, $this->sortDirection)
+            ->when($this->sortField === 'title', function ($query) {
+                $query->orderByRaw('CAST(title AS UNSIGNED) ' . $this->sortDirection);
+            }, function ($query) {
+                $query->orderBy($this->sortField, $this->sortDirection);
+            })
             ->get();
         $this->dispatch('reloadTable');
-        
     }
 
     public function sortBy($field)

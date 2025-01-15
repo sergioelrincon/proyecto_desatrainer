@@ -25,7 +25,7 @@
                 </div>
                 <div class="col-md-6">
                     <p><strong>Total instrucciones:</strong> {{ $scenario->instructions->count() }}</p>
-                    <p>{{ $scenario->description }}</p>
+                    <p>{!! $scenario->description !!}</p>
                 </div>
             </div>
         </div>
