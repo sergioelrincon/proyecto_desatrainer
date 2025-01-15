@@ -1,6 +1,18 @@
 <div>
     <x-adminlte-card title="Flujo de Transiciones" theme="olive" icon=""
     header-class="text-uppercase rounded-bottom border-info" collapsible removable>
+
+    <div class="alert alert-info alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+        <h5><i class="icon fas fa-info"></i> NOTAS:</h5>
+        <ul class="mb-0">
+            <li>Aquí se indica el flujo de las transiciones</li>
+            <li>Es necesario indicar la transición de inicio</li>
+            <li><b>Tiempo:</b> Si la instrucción de origen es un audio, indicamos la duración del mismo, si es de tiempo de espera, la duración de la espera</li>
+            <li><b>Elección de usuario:</b> Indicamos el botón que debe seleccionar el usuario</li>
+            <li><b>Bucle:</b> La instrucción de origen debe ser el bucle y la de destino la instrucción desde donde se tiene que reproducir, indicamos el nº de veces que se va a ejecutar</li>
+        </ul>
+    </div>
     
     <div class="mb-3">
         <button wire:click="createTransition" class="btn btn-primary">
@@ -52,7 +64,7 @@
                         @endif
                         @if(!$transition->is_in_flow)
                         <span class="badge badge-warning d-block mt-1">
-                            <i class="fas fa-exclamation-triangle"></i> Fuera del flujo
+                            <i class="fas fa-exclamation-triangle"></i> No está activa
                         </span>
                         @endif
                     </td>
@@ -146,7 +158,7 @@
                 <h5 class="modal-title">
                     {{ $editingTransition ? 'Editar Transición' : 'Nueva Transición' }}
                 </h5>
-                <button type="button" class="close" wire:click="$set('showModal', false)">
+                <button type="button" class="close" wire:click="closeModal">
                     <span>&times;</span>
                 </button>
             </div>
@@ -233,7 +245,7 @@
             
             
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" wire:click="$set('showModal', false)">
+                <button type="button" class="btn btn-secondary" wire:click="closeModal">
                     Cancelar
                 </button>
                 <button type="button" class="btn btn-primary" wire:click="save">

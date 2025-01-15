@@ -2,6 +2,18 @@
     <x-adminlte-card title="Instrucciones del Escenario" theme="olive" icon=""
     header-class="text-uppercase rounded-bottom border-info" collapsible removable>
 
+    <div class="alert alert-info alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+        <h5><i class="icon fas fa-info"></i> NOTAS</h5>
+        <ul class="mb-0">
+            <li><strong>Títulos:</strong> Use números para indicar el orden (1, 2, 3, etc.)</li>
+            <li><strong>Contenido:</strong> Describa claramente la acción a realizar. Sea conciso y específico.</li>
+            <li><strong>Audio:</strong> Los archivos deben ser en formato MP3 o WAV</li>
+            <li><strong>Tiempos de espera:</strong> Se deben añadir como una instrucción</li>
+            <li><strong>Bucles:</strong> Se deben añadir como una instrucción</li>
+        </ul>
+    </div>
+    
     <div class="mb-3">
         <button class="btn btn-primary" wire:click="createInstruction">
             <i class="fas fa-plus"></i> Nueva Instrucción
