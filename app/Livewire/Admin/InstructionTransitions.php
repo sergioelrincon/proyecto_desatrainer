@@ -21,9 +21,9 @@ class InstructionTransitions extends Component
     public $sortDirection = 'asc';
     public $availableDesaButtons = [];
     public $isInitial = false;
-
-
-
+    
+    
+    
     protected $queryString = [
         'search' => ['except' => ''],
         'sortField' => ['except' => 'created_at'],
@@ -47,7 +47,7 @@ class InstructionTransitions extends Component
         'loopCount' => 'required_if:trigger,loop|nullable|integer|min:1',
         'isInitial' => 'boolean'  // Añadir esta validación
     ];
-
+    
     protected $messages = [
         'fromInstructionId.required' => 'La instrucción de origen es obligatoria.',
         'fromInstructionId.exists' => 'La instrucción de origen seleccionada no es válida.',
@@ -64,7 +64,7 @@ class InstructionTransitions extends Component
         'loopCount.integer' => 'El número de bucles debe ser un número entero.',
         'loopCount.min' => 'El número de bucles debe ser al menos 1.',
     ];
-
+    
     public function sortBy($field)
     {
         if ($this->sortField === $field) {
@@ -75,7 +75,7 @@ class InstructionTransitions extends Component
         }
         $this->loadTransitions();
     }
-
+    
     public function updatedSearch()
     {
         $this->loadTransitions();
@@ -95,44 +95,44 @@ class InstructionTransitions extends Component
         $this->loadTransitions();
         $this->loadDesaButtons();
     }
-
+    
     private function loadDesaButtons()
     {
         if ($this->scenario->desa_trainer_id) {
             $this->availableDesaButtons = DesaButton::where('desa_trainer_id', $this->scenario->desa_trainer_id)
-                ->get();
+            ->get();
         }
     }
     
     /*public function loadTransitions()
     {
-        $this->transitions = Transition::with(['fromInstruction', 'toInstruction'])
-        ->whereHas('fromInstruction', function ($query) {
-            $query->where('scenario_id', $this->scenario->id);
-        })
-        ->get();
+    $this->transitions = Transition::with(['fromInstruction', 'toInstruction'])
+    ->whereHas('fromInstruction', function ($query) {
+    $query->where('scenario_id', $this->scenario->id);
+    })
+    ->get();
     }*/
-
-
-
+    
+    
+    
     public function loadTransitions()
     {
         // Cargar todas las transiciones del escenario
         $allTransitions = Transition::with(['fromInstruction', 'toInstruction'])
-            ->whereHas('fromInstruction', function($q) {
-                $q->where('scenario_id', $this->scenario->id);
-            })
-            ->when($this->search, function($query) {
-                $query->whereHas('fromInstruction', function($q) {
-                    $q->where('title', 'like', '%' . $this->search . '%');
-                })->orWhereHas('toInstruction', function($q) {
-                    $q->where('title', 'like', '%' . $this->search . '%');
-                });
-            })
-            ->orderBy('is_initial', 'desc')
-            ->orderByRaw('CAST((SELECT title FROM instructions WHERE instructions.id = transitions.from_instruction_id) AS UNSIGNED)')
-            ->get();
-    
+        ->whereHas('fromInstruction', function($q) {
+            $q->where('scenario_id', $this->scenario->id);
+        })
+        ->when($this->search, function($query) {
+            $query->whereHas('fromInstruction', function($q) {
+                $q->where('title', 'like', '%' . $this->search . '%');
+            })->orWhereHas('toInstruction', function($q) {
+                $q->where('title', 'like', '%' . $this->search . '%');
+            });
+        })
+        ->orderBy('is_initial', 'desc')
+        ->orderByRaw('CAST((SELECT title FROM instructions WHERE instructions.id = transitions.from_instruction_id) AS UNSIGNED)')
+        ->get();
+        
         // Si hay una transición inicial, calcular el flujo principal
         $initialTransition = $allTransitions->where('is_initial', true)->first();
         
@@ -142,19 +142,19 @@ class InstructionTransitions extends Component
             // Función recursiva para marcar las transiciones en el flujo
             $markTransitionsInFlow = function($currentInstructionId) use (&$markTransitionsInFlow, &$processedTransitions, $allTransitions) {
                 $nextTransitions = $allTransitions
-                    ->where('from_instruction_id', $currentInstructionId)
-                    ->whereNotIn('id', $processedTransitions->pluck('id'));
-    
+                ->where('from_instruction_id', $currentInstructionId)
+                ->whereNotIn('id', $processedTransitions->pluck('id'));
+                
                 foreach ($nextTransitions as $transition) {
                     $processedTransitions->push($transition);
                     $markTransitionsInFlow($transition->to_instruction_id);
                 }
             };
-    
+            
             // Comenzar el marcado desde la transición inicial
             $processedTransitions->push($initialTransition);
             $markTransitionsInFlow($initialTransition->to_instruction_id);
-    
+            
             // Marcar cada transición como activa o inactiva
             $allTransitions = $allTransitions->map(function($transition) use ($processedTransitions) {
                 $transition->is_in_flow = $processedTransitions->contains('id', $transition->id);
@@ -167,11 +167,11 @@ class InstructionTransitions extends Component
                 return $transition;
             });
         }
-    
+        
         $this->transitions = $allTransitions;
-        }
+    }
     
-
+    
     public function createTransition()
     {
         $this->resetForm();
@@ -201,7 +201,7 @@ class InstructionTransitions extends Component
             'trigger' => $this->trigger,
             'is_initial' => $this->isInitial
         ];
-
+        
         if ($this->isInitial) {
             Transition::whereHas('fromInstruction', function($query) {
                 $query->where('scenario_id', $this->scenario->id);
@@ -281,115 +281,122 @@ class InstructionTransitions extends Component
                         'availableDesaButtons' => $this->availableDesaButtons
                     ]);
                 }
-
-                /*
-                    public function loadTransitions_old()
-    {
-        $this->transitions = Transition::query()
-            ->with(['fromInstruction', 'toInstruction'])
-            ->whereHas('fromInstruction', function($q) {
-                $q->where('scenario_id', $this->scenario->id);
-            })
-            ->when($this->sortField === 'id', function($q) {
-                $q->orderBy('transitions.id', $this->sortDirection);
-            })
-            ->when($this->search, function($query) {
-                $query->whereHas('fromInstruction', function($q) {
-                    $q->where('title', 'like', '%' . $this->search . '%');
-                })->orWhereHas('toInstruction', function($q) {
-                    $q->where('title', 'like', '%' . $this->search . '%');
-                });
-            })
-            ->when($this->sortField === 'fromInstruction.title', function($q) {
-                $q->orderBy(Instruction::select('title')
-                    ->whereColumn('instructions.id', 'transitions.from_instruction_id')
-                    ->limit(1),
-                    $this->sortDirection
-                );
-            })
-            ->when($this->sortField === 'toInstruction.title', function($q) {
-                $q->orderBy(Instruction::select('title')
-                    ->whereColumn('instructions.id', 'transitions.to_instruction_id')
-                    ->limit(1),
-                    $this->sortDirection
-                );
-            })
-            ->when($this->sortField !== 'fromInstruction.title' && $this->sortField !== 'toInstruction.title', function($q) {
-                $q->orderBy($this->sortField, $this->sortDirection);
-            })
-            //add sort by id
-            
-            ->get();
-    }
-
-
-    public function loadTransitions_old2()
-    {
-        // Primero, encontramos la transición inicial
-        $initialTransition = Transition::with(['fromInstruction', 'toInstruction'])
-            ->whereHas('fromInstruction', function($q) {
-                $q->where('scenario_id', $this->scenario->id);
-            })
-            ->where('is_initial', true)
-            ->first();
-    
-        if ($initialTransition) {
-            $orderedTransitions = collect();
-            $processedTransitions = collect();
-            
-            // Función recursiva para ordenar las transiciones
-            $orderTransitions = function($currentInstructionId) use (&$orderTransitions, &$orderedTransitions, &$processedTransitions) {
-                $nextTransitions = Transition::with(['fromInstruction', 'toInstruction'])
-                    ->where('from_instruction_id', $currentInstructionId)
-                    ->whereNotIn('id', $processedTransitions->pluck('id'))
-                    ->when($this->search, function($query) {
-                        $query->whereHas('fromInstruction', function($q) {
-                            $q->where('title', 'like', '%' . $this->search . '%');
-                        })->orWhereHas('toInstruction', function($q) {
-                            $q->where('title', 'like', '%' . $this->search . '%');
-                        });
-                    })
-                    ->orderByRaw('CAST(
-                        (SELECT title FROM instructions 
-                        WHERE instructions.id = transitions.from_instruction_id) 
-                        AS UNSIGNED)')
-                    ->get();
-    
-                foreach ($nextTransitions as $transition) {
-                    if (!$processedTransitions->contains('id', $transition->id)) {
-                        $orderedTransitions->push($transition);
-                        $processedTransitions->push($transition);
-                        // Seguir el flujo con la instrucción destino
-                        $orderTransitions($transition->to_instruction_id);
-                    }
+                
+                public function closeModal()
+                {
+                    $this->showModal = false;
+                    $this->resetForm();
+                    $this->loadTransitions(); // Añadir esta línea para recargar las transiciones
                 }
-            };
-    
-            // Comenzar el ordenamiento desde la transición inicial
-            $orderedTransitions->push($initialTransition);
-            $processedTransitions->push($initialTransition);
-            $orderTransitions($initialTransition->to_instruction_id);
-    
-            $this->transitions = $orderedTransitions;
-        } else {
-            // Si no hay transición inicial, mantener el ordenamiento actual
-            $this->transitions = Transition::query()
+                
+                /*
+                public function loadTransitions_old()
+                {
+                $this->transitions = Transition::query()
                 ->with(['fromInstruction', 'toInstruction'])
                 ->whereHas('fromInstruction', function($q) {
-                    $q->where('scenario_id', $this->scenario->id);
+                $q->where('scenario_id', $this->scenario->id);
+                })
+                ->when($this->sortField === 'id', function($q) {
+                $q->orderBy('transitions.id', $this->sortDirection);
                 })
                 ->when($this->search, function($query) {
-                    $query->whereHas('fromInstruction', function($q) {
-                        $q->where('title', 'like', '%' . $this->search . '%');
-                    })->orWhereHas('toInstruction', function($q) {
-                        $q->where('title', 'like', '%' . $this->search . '%');
-                    });
+                $query->whereHas('fromInstruction', function($q) {
+                $q->where('title', 'like', '%' . $this->search . '%');
+                })->orWhereHas('toInstruction', function($q) {
+                $q->where('title', 'like', '%' . $this->search . '%');
+                });
                 })
                 ->when($this->sortField === 'fromInstruction.title', function($q) {
-                    $q->orderByRaw('CAST((SELECT title FROM instructions WHERE instructions.id = transitions.from_instruction_id) AS UNSIGNED)');
+                $q->orderBy(Instruction::select('title')
+                ->whereColumn('instructions.id', 'transitions.from_instruction_id')
+                ->limit(1),
+                $this->sortDirection
+                );
+                })
+                ->when($this->sortField === 'toInstruction.title', function($q) {
+                $q->orderBy(Instruction::select('title')
+                ->whereColumn('instructions.id', 'transitions.to_instruction_id')
+                ->limit(1),
+                $this->sortDirection
+                );
+                })
+                ->when($this->sortField !== 'fromInstruction.title' && $this->sortField !== 'toInstruction.title', function($q) {
+                $q->orderBy($this->sortField, $this->sortDirection);
+                })
+                //add sort by id
+                
+                ->get();
+                }
+                
+                
+                public function loadTransitions_old2()
+                {
+                // Primero, encontramos la transición inicial
+                $initialTransition = Transition::with(['fromInstruction', 'toInstruction'])
+                ->whereHas('fromInstruction', function($q) {
+                $q->where('scenario_id', $this->scenario->id);
+                })
+                ->where('is_initial', true)
+                ->first();
+                
+                if ($initialTransition) {
+                $orderedTransitions = collect();
+                $processedTransitions = collect();
+                
+                // Función recursiva para ordenar las transiciones
+                $orderTransitions = function($currentInstructionId) use (&$orderTransitions, &$orderedTransitions, &$processedTransitions) {
+                $nextTransitions = Transition::with(['fromInstruction', 'toInstruction'])
+                ->where('from_instruction_id', $currentInstructionId)
+                ->whereNotIn('id', $processedTransitions->pluck('id'))
+                ->when($this->search, function($query) {
+                $query->whereHas('fromInstruction', function($q) {
+                $q->where('title', 'like', '%' . $this->search . '%');
+                })->orWhereHas('toInstruction', function($q) {
+                $q->where('title', 'like', '%' . $this->search . '%');
+                });
+                })
+                ->orderByRaw('CAST(
+                (SELECT title FROM instructions 
+                WHERE instructions.id = transitions.from_instruction_id) 
+                AS UNSIGNED)')
+                ->get();
+                
+                foreach ($nextTransitions as $transition) {
+                if (!$processedTransitions->contains('id', $transition->id)) {
+                $orderedTransitions->push($transition);
+                $processedTransitions->push($transition);
+                // Seguir el flujo con la instrucción destino
+                $orderTransitions($transition->to_instruction_id);
+                }
+                }
+                };
+                
+                // Comenzar el ordenamiento desde la transición inicial
+                $orderedTransitions->push($initialTransition);
+                $processedTransitions->push($initialTransition);
+                $orderTransitions($initialTransition->to_instruction_id);
+                
+                $this->transitions = $orderedTransitions;
+                } else {
+                // Si no hay transición inicial, mantener el ordenamiento actual
+                $this->transitions = Transition::query()
+                ->with(['fromInstruction', 'toInstruction'])
+                ->whereHas('fromInstruction', function($q) {
+                $q->where('scenario_id', $this->scenario->id);
+                })
+                ->when($this->search, function($query) {
+                $query->whereHas('fromInstruction', function($q) {
+                $q->where('title', 'like', '%' . $this->search . '%');
+                })->orWhereHas('toInstruction', function($q) {
+                $q->where('title', 'like', '%' . $this->search . '%');
+                });
+                })
+                ->when($this->sortField === 'fromInstruction.title', function($q) {
+                $q->orderByRaw('CAST((SELECT title FROM instructions WHERE instructions.id = transitions.from_instruction_id) AS UNSIGNED)');
                 })
                 ->orderBy('is_initial', 'desc') // Ordenar por is_initial primero
                 ->get();
-        }
-    }*/ 
+                }
+                }*/ 
             }
