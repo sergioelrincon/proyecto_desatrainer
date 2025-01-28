@@ -54,4 +54,12 @@ class Scenario extends Model
         }
         return $query;
     }
+
+    public function scopeFilterByDesaTrainer(Builder $query, $desatrainerId)
+    {
+        if ($desatrainerId) {
+            return $query->where('desa_trainer_id', $desatrainerId);
+        }
+        return $query;
+    }
 }

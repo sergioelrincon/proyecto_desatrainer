@@ -44,6 +44,16 @@
                                 @endforeach
                             </select>
                         </div>
+                        <div class="col-md-3">
+                            <select name="desatrainer_id" class="form-control mb-2">
+                                <option value="">Seleccionar DesaTrainer</option>
+                                @foreach($desatrainers as $id => $name)
+                                    <option value="{{ $id }}" {{ request('desatrainer_id') == $id ? 'selected' : '' }}>
+                                        {{ $name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                         <div class="col-md-4">
                             <button type="submit" class="btn btn-primary mb-2">Buscar</button>
                             <a href="{{ route('scenarios.index') }}" class="btn btn-secondary mb-2">Limpiar</a>
@@ -65,6 +75,7 @@
                                     Categoría @if(request('sortField') == 'category_id') <i class="fa fa-sort-{{ request('sortDirection') == 'asc' ? 'up' : 'down' }}"></i> @endif
                                 </a>
                             </th>
+                            <th>DesaTrainer</th>
                             <th>Descripción</th>
                             <th>Dispositivo</th>
                             <th>Acciones</th>
