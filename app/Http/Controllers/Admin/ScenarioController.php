@@ -25,11 +25,14 @@ class ScenarioController extends Controller
         ->orderByField($sortField, $sortDirection)
         ->filterByTitle($request->get('search'))
         ->filterByCategory($request->get('category_id'))
+        ->filterByDesaTrainer($request->get('desatrainer_id'))
         ->paginate($perPage);
-        
+
+        //add $desatrainers
+        $desatrainers = DesaTrainer::pluck('name', 'id');
         $categories = Category::pluck('name', 'id');
         
-        return view('admin.scenarios.index', compact('scenarios', 'categories'));
+        return view('admin.scenarios.index', compact('scenarios', 'categories', 'desatrainers'));
     }
     /**
     * Show the form for creating a new resource.
