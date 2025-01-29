@@ -477,6 +477,33 @@
                     polygon.classList.remove('active');
                 });
             });
+
+                // Evento para activar LED
+    Livewire.on('activateLed', (eventData) => {
+        let buttonId;
+        if (Array.isArray(eventData)) {
+            buttonId = eventData[0]?.buttonId;
+        } else if (eventData.data) {
+            buttonId = eventData.data.buttonId;
+        }
+        
+        console.log('Activando LED:', buttonId);
+        const button = document.querySelector(`#desa-button-${buttonId}`);
+        if (button) {
+            const polygon = button.querySelector('polygon');
+            if (polygon) {
+                polygon.classList.add('led-active');
+                console.log('LED activado:', buttonId);
+            }
+        }
+    });
+
+    // Evento para desactivar todos los LEDs
+    Livewire.on('deactivateAllLeds', () => {
+        document.querySelectorAll('.desa-button polygon').forEach(polygon => {
+            polygon.classList.remove('led-active');
+        });
+    });
         }
         
         /**
@@ -561,6 +588,11 @@
             document.querySelectorAll('.desa-button polygon').forEach(polygon => {
                 polygon.classList.remove('active');
             });
+
+              // Desactivar todos los LEDs
+    document.querySelectorAll('.desa-button polygon').forEach(polygon => {
+        polygon.classList.remove('led-active');
+    });
             
             console.log('Simulación detenida y estado limpio');
         });
@@ -722,6 +754,22 @@
         .audio-progress .progress-bar {
             background-color: #007bff;
             transition: width 0.1s ease;
+        }
+
+        /* Añade esta animación específica para LEDs */
+        @keyframes led-blink {
+            0% { opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+
+        /* Clase específica para LEDs activos */
+        .desa-button polygon.led-active {
+            animation: led-blink 1s infinite;
+            opacity: 1;
+            fill-opacity: 0.8;
+            stroke-width: 3;
+            filter: drop-shadow(0 0 5px currentColor);
         }
     </style>
     @endpush

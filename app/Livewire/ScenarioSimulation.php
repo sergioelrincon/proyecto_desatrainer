@@ -110,6 +110,16 @@ class ScenarioSimulation extends Component
         $this->currentTransitionId = $transition->id;
         $this->currentInstructionId = $transition->from_instruction_id;
         $instruction = Instruction::find($transition->from_instruction_id);
+
+        // Desactivar todos los botones LED primero
+        $this->dispatch('deactivateAllLeds');
+
+         // Si la instrucción tiene un botón DESA LED asociado, activarlo
+        if ($instruction && $instruction->desa_button_id) {
+            $this->dispatch('activateLed', [
+                'buttonId' => $instruction->desa_button_id
+            ]);
+        }
         
         // Manejar el audio si la instrucción tiene un archivo de audio
         if ($instruction && $instruction->audio_file) {
@@ -258,12 +268,22 @@ class ScenarioSimulation extends Component
         // Buscar la transición actual
         $currentTransition = Transition::find($transitionId);
         if (!$currentTransition) return;
+
+        // Desactivar LED actual si existe
+        $this->dispatch('deactivateAllLeds');
             
         // Establecer la nueva instrucción
         $this->currentInstructionId = $currentTransition->to_instruction_id;
         $instruction = Instruction::find($currentTransition->to_instruction_id);
                 
         if ($instruction) {
+            // Activar nuevo LED si la instrucción tiene uno
+            if ($instruction->desa_button_id) {
+                $this->dispatch('activateLed', [
+                    'buttonId' => $instruction->desa_button_id
+                ]);
+            }
+
             // Reproducir audio si existe
             $this->audioPlaying = !empty($instruction->audio_file);
             if ($instruction->audio_file) {
@@ -296,6 +316,7 @@ class ScenarioSimulation extends Component
         // Detener audio, botones y timers
         $this->dispatch('stopCurrentAudio');
         $this->dispatch('deactivateAllButtons');
+        $this->dispatch('deactivateAllLeds');
         $this->dispatch('clearTimers');
            
         // Asegurarnos que todos los estados se limpian correctamente
