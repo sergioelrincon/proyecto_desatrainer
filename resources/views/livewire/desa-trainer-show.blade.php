@@ -142,6 +142,20 @@
                                         @endforeach
                                     </div>
                                 </div>
+
+                                <!-- Indicar si es led o no -->
+                                <div class="form-group mt-3">
+                                    <div class="custom-control custom-switch">
+                                        <!-- Vincula el estado del checkbox a la propiedad 'isBlinking' en Livewire -->
+                                        <input type="checkbox" class="custom-control-input" id="isLed" wire:model.live="isLed">
+                                        <label class="custom-control-label" for="isLed">
+                                            Es un led
+                                        </label>
+                                    </div>
+                                    <small class="form-text text-muted">
+                                        Activar para los leds
+                                    </small>
+                                </div>
                                 
                                 <!-- Opción de parpadeo -->
                                 <div class="form-group mt-3">
@@ -201,6 +215,9 @@
                                 {{ $button->label }}
                                 @if($button->is_blinking)
                                 <i class="fas fa-lightbulb text-warning ml-1" title="Área parpadeante"></i>
+                                @endif
+                                @if($button->is_led)
+                                    <span class="badge bg-success text-xs py-1 px-2">LED</span>
                                 @endif
                             </span>
                         </div>

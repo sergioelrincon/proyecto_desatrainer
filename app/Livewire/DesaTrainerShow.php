@@ -14,6 +14,7 @@ class DesaTrainerShow extends Component
     public $buttonArea = []; // Área del botón (puntos).
     public $buttonColor = '#007bff'; // Color por defecto del botón (azul).
     public $isBlinking = false; // Controla si el botón parpadea.
+    public $isLed = false; // Controla si el botón es un LED.
     public $editingButton = null; // Guarda el botón que se está editando.
 
     // Definimos los listeners para escuchar eventos de Livewire.
@@ -24,7 +25,8 @@ class DesaTrainerShow extends Component
         'buttonLabel' => 'required|string|max:255',
         'buttonArea' => 'required|array|min:3',
         'buttonColor' => 'required|string|regex:/^#[a-fA-F0-9]{6}$/',
-        'isBlinking' => 'boolean'
+        'isBlinking' => 'boolean',
+        'isLed' => 'boolean'
     ];
 
     // Mensajes personalizados de validación.
@@ -49,6 +51,7 @@ class DesaTrainerShow extends Component
         $this->reset(['buttonLabel', 'buttonArea', 'editingButton']); // Resetea los valores.
         $this->buttonColor = '#007bff'; // Restablece el color por defecto.
         $this->isBlinking = false; // Desactiva el parpadeo.
+        $this->isLed = false; // Desactiva el LED.
         $this->showButtonForm = true; // Muestra el formulario para el botón.
         $this->dispatch('startDrawing'); // Inicia el dibujo del área.
     }
@@ -71,7 +74,8 @@ class DesaTrainerShow extends Component
                     'label' => $this->buttonLabel,
                     'area' => $this->buttonArea,
                     'color' => $this->buttonColor,
-                    'is_blinking' => $this->isBlinking
+                    'is_blinking' => $this->isBlinking,
+                    'is_led' => $this->isLed
                 ]);
             } else { // Si es un nuevo botón...
                 DesaButton::create([ // Creamos un nuevo botón.
@@ -79,12 +83,13 @@ class DesaTrainerShow extends Component
                     'label' => $this->buttonLabel,
                     'area' => $this->buttonArea,
                     'color' => $this->buttonColor,
-                    'is_blinking' => $this->isBlinking
+                    'is_blinking' => $this->isBlinking,
+                    'is_led' => $this->isLed
                 ]);
             }
 
             // Resetea los datos y oculta el formulario.
-            $this->reset(['showButtonForm', 'buttonLabel', 'buttonArea', 'editingButton', 'buttonColor', 'isBlinking']);
+            $this->reset(['showButtonForm', 'buttonLabel', 'buttonArea', 'editingButton', 'buttonColor', 'isBlinking', 'isLed']);
             $this->dispatch('resetCanvas'); // Resetea el lienzo.
 
             $this->desaTrainer->refresh(); // Refresca el modelo para obtener los datos actualizados.
@@ -109,6 +114,7 @@ class DesaTrainerShow extends Component
         $this->buttonArea = $button->area;
         $this->buttonColor = $button->color;
         $this->isBlinking = $button->is_blinking;
+        $this->isLed = $button->is_led;
         $this->showButtonForm = true;
 
         // Dispara el evento para cargar el área del botón en el lienzo.
@@ -117,6 +123,7 @@ class DesaTrainerShow extends Component
             'buttonId' => $buttonId,
             'color' => $button->color,
             'isBlinking' => $button->is_blinking,
+            'isLed' => $button->is_led,
             'editable' => true
         ]);
     }
@@ -139,7 +146,7 @@ class DesaTrainerShow extends Component
     // Método para cancelar la creación o edición de un botón.
     public function cancelButton()
     {
-        $this->reset(['showButtonForm', 'buttonLabel', 'buttonArea', 'editingButton', 'buttonColor', 'isBlinking']); // Resetea los datos.
+        $this->reset(['showButtonForm', 'buttonLabel', 'buttonArea', 'editingButton', 'buttonColor', 'isBlinking', 'isLed']); // Resetea los datos.
         $this->dispatch('resetCanvas'); // Resetea el lienzo.
     }
 
