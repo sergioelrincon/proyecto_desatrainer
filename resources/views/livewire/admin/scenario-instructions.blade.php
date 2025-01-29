@@ -1,7 +1,7 @@
 <div>
     <x-adminlte-card title="Instrucciones del Escenario" theme="olive" icon=""
     header-class="text-uppercase rounded-bottom border-info" collapsible removable>
-
+    
     <div class="alert alert-info alert-dismissible">
         <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
         <h5><i class="icon fas fa-info"></i> NOTAS</h5>
@@ -19,11 +19,11 @@
             <i class="fas fa-plus"></i> Nueva Instrucción
         </button>
     </div>
-
+    
     <div class="mb-3">
         <div class="input-group">
             <input type="text" class="form-control" placeholder="Buscar" 
-                   wire:model.live="search">
+            wire:model.live="search">
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="fas fa-search"></i>
@@ -39,17 +39,18 @@
                     <th wire:click="sortBy('id')" style="cursor: pointer;">
                         ID 
                         @if ($sortField === 'id')
-                            <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                        <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                         @endif
                     </th>
                     <th width="30%" wire:click="sortBy('title')" style="cursor: pointer;">
                         Título
                         @if ($sortField === 'title')
-                            <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                        <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                         @endif
                     </th>
                     <th width="30%">Contenido</th>
                     <th>Audio</th>
+                    <th>Botón LED</th>
                     <th width="10%">Acciones</th>
                 </tr>
             </thead>
@@ -77,6 +78,15 @@
                             @endif
                         </td>
                         <td>
+                            @if($instruction->desaButton)
+                                <span class="badge" style="background-color: {{ $instruction->desaButton->color }}; color: white;">
+                                    {{ $instruction->desaButton->label }}
+                                </span>
+                            @else
+                                <span class="text-muted">Sin botón asociado</span>
+                            @endif
+                        </td>
+                        <td>
                             <button class="btn btn-warning btn-sm" wire:click="editInstruction({{ $instruction->id }})">
                                 <i class="fas fa-edit"></i>
                             </button>
@@ -92,7 +102,7 @@
     </x-adminlte-card>
     
     @if($showModal)
-        <div id="{{ $modalId }}" class="modal show d-block" tabindex="-1">
+    <div id="{{ $modalId }}" class="modal show d-block" tabindex="-1">
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -155,105 +165,122 @@
                                 @enderror
                             </div>
                             
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" wire:click="closeModal">
-                                    Cancelar
-                                </button>
-                                <button type="submit" class="btn btn-primary">
-                                    {{ $isEditing ? 'Actualizar' : 'Crear' }}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                            <!-- Añadir este bloque dentro del modal, antes del footer -->
+                            <div class="form-group">
+                                <label>Botón DESA LED</label>
+                                <select class="form-control @error('desa_button_id') is-invalid @enderror" 
+                                wire:model="desa_button_id">
+                                <option value="">Seleccione un botón LED (opcional)</option>
+                                @foreach($availableDesaButtons as $button)
+                                <option value="{{ $button->id }}">
+                                    {{ $button->label }} 
+                                </option>
+                                @endforeach
+                            </select>
+                            @error('desa_button_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" wire:click="closeModal">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                {{ $isEditing ? 'Actualizar' : 'Crear' }}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
-        <div class="modal-backdrop fade show"></div>
-        @endif
     </div>
+    <div class="modal-backdrop fade show"></div>
+    @endif
+</div>
 
+
+@push('js')
+
+<script>
+    let modalEditor = null;
     
-    @push('js')
-
-    <script>
-        let modalEditor = null;
-        
-        document.addEventListener('livewire:initialized', () => {
-            Livewire.on('startEditing', () => {
-                setTimeout(initSummernote, 100);
-            });
-            
-            // Añadir este nuevo evento para el modal de creación
-            @this.on('show-modal', () => {
-                setTimeout(initSummernote, 100);
-            });
-            
-            Livewire.on('endEditing', () => {
-                if (modalEditor) {
-                    modalEditor.summernote('destroy');
-                    modalEditor = null;
-                }
-            });
-            
-            // SweetAlert confirmations
-            Livewire.on('instructions:confirm', (data) => {
-                Swal.fire({
-                    title: data[0].title,
-                    text: data[0].text,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Sí, eliminar',
-                    cancelButtonText: 'Cancelar'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        @this.confirmedDelete(data[0].id);
-                    }
-                });
-            });
-            
-            Livewire.on('swal:success', (data) => {
-                Swal.fire({
-                    title: data[0].title,
-                    text: data[0].text,
-                    icon: 'success',
-                });
-            });
-
-            
+    document.addEventListener('livewire:initialized', () => {
+        Livewire.on('startEditing', () => {
+            setTimeout(initSummernote, 100);
         });
         
-        function initSummernote() {
+        // Añadir este nuevo evento para el modal de creación
+        @this.on('show-modal', () => {
+            setTimeout(initSummernote, 100);
+        });
+        
+        Livewire.on('endEditing', () => {
             if (modalEditor) {
                 modalEditor.summernote('destroy');
+                modalEditor = null;
             }
-            
-            modalEditor = $('#summernote-modal').summernote({
-                height: 300,
-                lang: 'es-ES',
-                toolbar: [
-                ['style', ['style', 'bold', 'italic', 'underline', 'clear']],
-                ['font', ['strikethrough', 'superscript', 'subscript']],
-                ['para', ['ul', 'ol', 'paragraph']],
-                ['insert', ['link', 'table', 'picture']],
-                ['misc', ['fullscreen', 'codeview', 'help']]
-                ],
-                callbacks: {
-                    onChange: function(contents) {
-                        @this.set('content', contents);
-                    }
+        });
+        
+        // SweetAlert confirmations
+        Livewire.on('instructions:confirm', (data) => {
+            Swal.fire({
+                title: data[0].title,
+                text: data[0].text,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    @this.confirmedDelete(data[0].id);
                 }
             });
+        });
+        
+        Livewire.on('swal:success', (data) => {
+            Swal.fire({
+                title: data[0].title,
+                text: data[0].text,
+                icon: 'success',
+            });
+        });
+        
+        
+    });
+    
+    function initSummernote() {
+        if (modalEditor) {
+            modalEditor.summernote('destroy');
         }
         
-        function showFullContent(instructionId) {
-            Swal.fire({
-                title: 'Contenido completo',
-                html: document.querySelector(`[data-instruction="${instructionId}"]`).innerHTML,
-                width: '80%',
-                padding: '2em'
-            });
-        }
-    </script>
-    @endpush
+        modalEditor = $('#summernote-modal').summernote({
+            height: 300,
+            lang: 'es-ES',
+            toolbar: [
+            ['style', ['style', 'bold', 'italic', 'underline', 'clear']],
+            ['font', ['strikethrough', 'superscript', 'subscript']],
+            ['para', ['ul', 'ol', 'paragraph']],
+            ['insert', ['link', 'table', 'picture']],
+            ['misc', ['fullscreen', 'codeview', 'help']]
+            ],
+            callbacks: {
+                onChange: function(contents) {
+                    @this.set('content', contents);
+                }
+            }
+        });
+    }
+    
+    function showFullContent(instructionId) {
+        Swal.fire({
+            title: 'Contenido completo',
+            html: document.querySelector(`[data-instruction="${instructionId}"]`).innerHTML,
+            width: '80%',
+            padding: '2em'
+        });
+    }
+</script>
+@endpush
