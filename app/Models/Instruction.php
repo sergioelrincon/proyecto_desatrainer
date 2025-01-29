@@ -12,14 +12,21 @@ class Instruction extends Model
         'title',
         'content',
         'audio_file',
-       // 'duration'
-    ];
+        'desa_button_id',
+        ];
     
     // Relación con Scenario
     public function scenario()
     {
         return $this->belongsTo(Scenario::class);
     }
+
+       
+    public function desaButton()
+    {
+        return $this->belongsTo(DesaButton::class);
+    }
+    
     
     // Scopes para filtros y ordenamiento
 

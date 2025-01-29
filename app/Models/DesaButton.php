@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+//add Instruction
+use App\Models\Instruction;
 
 class DesaButton extends Model
 {
@@ -11,17 +13,25 @@ class DesaButton extends Model
         'label',
         'area',
         'color',
-        'is_blinking'
+        'is_blinking',
+        'is_led'
     ];
 
     protected $casts = [
         'area' => 'array',
-        'is_blinking' => 'boolean'
+        'is_blinking' => 'boolean',
+        'is_led' => 'boolean'
     ];
 
     public function desaTrainer()
     {
         return $this->belongsTo(DESATrainer::class);
+    }
+
+
+    public function instruction()
+    {
+        return $this->belongsTo(Instruction::class);
     }
 
     // Colores predefinidos disponibles
