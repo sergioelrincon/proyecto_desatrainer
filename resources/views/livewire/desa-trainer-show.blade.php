@@ -247,6 +247,16 @@
     
     @push('css')
     <style>
+        .tooltip-custom {
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 1000;
+            pointer-events: none;
+        }
         .image-container {
             position: relative;
             width: fit-content;
@@ -297,6 +307,54 @@
         let points = []; //Array para almacenar los puntos del dibujo
         let activeShape; // La forma que estamos dibujando actualmente
         let blinkingIntervals = new Map(); // Para mantener registro de los intervalos de parpadeo
+
+        function addTooltipEvents(polygon, label) {
+            polygon.on('mouseover', function(e) {
+                const pointer = canvas.getPointer(e.e);
+                showTooltip(label, pointer.x, pointer.y);
+            });
+
+            polygon.on('mouseout', function() {
+                hideTooltip();
+            });
+
+            polygon.on('mousemove', function(e) {
+                const pointer = canvas.getPointer(e.e);
+                moveTooltip(pointer.x, pointer.y);
+            });
+        }
+        
+        // Funciones para manejar el tooltip
+        function showTooltip(text, x, y) {
+        let tooltip = document.getElementById('button-tooltip');
+        if (!tooltip) {
+            tooltip = document.createElement('div');
+            tooltip.id = 'button-tooltip';
+            tooltip.className = 'tooltip-custom';
+            document.body.appendChild(tooltip);
+        }
+        tooltip.textContent = text;
+        moveTooltip(x, y);
+        tooltip.style.display = 'block';
+        }
+
+        function hideTooltip() {
+        const tooltip = document.getElementById('button-tooltip');
+        if (tooltip) {
+            tooltip.style.display = 'none';
+        }
+        }
+
+        function moveTooltip(x, y) {
+        const tooltip = document.getElementById('button-tooltip');
+        if (tooltip) {
+            const rect = canvas.upperCanvasEl.getBoundingClientRect();
+            const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
+            const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+            tooltip.style.left = (rect.left + x + scrollX + 10) + 'px';
+            tooltip.style.top = (rect.top + y + scrollY + 10) + 'px';
+        }
+    }
         
         // Función helper para convertir hex a rgba
         function hexToRgba(hex, alpha = 1) {
@@ -497,7 +555,11 @@
                     stroke: button.color,
                     strokeWidth: 2,
                     selectable: false,
+                    data: { label: button.label } // Añadimos el label como dato del polígono
+
                 });
+
+                addTooltipEvents(polygon, button.label); // Añadir tooltpip al polígono
                 canvas.add(polygon); //añade el polígono al lienzo
                 
                 if (button.is_blinking) { //Si el botón debe parpadear, inicia el parpadeo
@@ -564,7 +626,9 @@
                         selectable: false,  // Impide que el polígono sea seleccionado o modificado
                     });
                     canvas.add(polygon); // Añade el polígono al lienzo
-                    
+
+                    addTooltipEvents(polygon, button.label); // Añadimos tooltip al polígono
+              
                     if (button.is_blinking) { // Si el botón es parpadeante, activa la función de parpadeo
                         startBlinking(polygon, button.id); // Llama a la función que inicia el parpadeo en el polígono
                     }
@@ -585,6 +649,9 @@
                         selectable: false, // Impide que el polígono sea seleccionado o modificado
                     });
                     canvas.add(polygon); // Añade el polígono al lienzo
+
+                    addTooltipEvents(polygon, button.label); // Añadimos tooltip al polígono
+
                     
                     // Si el botón es parpadeante, activa la función de parpadeo
                     if (button.is_blinking) {
