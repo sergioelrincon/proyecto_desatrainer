@@ -307,111 +307,136 @@
         * Configura la reproducción de audio y su interfaz visual
         */
         function setupAudioHandling() {
-            // Actualiza la barra de progreso durante la reproducción
-            function updateProgressBar() {
-                if (!audioPlayer || !progressBarElement) return;
-                
-                const bar = progressBarElement.querySelector('.progress-bar');
-                if (bar && !isNaN(audioPlayer.duration) && isFinite(audioPlayer.duration)) {
-                    const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
-                    bar.style.width = `${progress}%`;
-                }
-            }
-            
-            // Crea la barra de progreso visual
-            function createProgressBar() {
-                if (!audioPlayer) return;
-                
-                removeProgressBar(); // Eliminar barra anterior si existe
+            let audioContext = null;
+            let audioPlayer = null;
+            let audioUnlocked = false;
+            let progressBarElement = null;
 
-                //Crear nueva barra de progreso
-                progressBarElement = document.createElement('div');
-                progressBarElement.className = 'audio-progress mt-2';
-                progressBarElement.innerHTML = `
-                    <div class="progress" style="height: 10px;">
-                        <div class="progress-bar" role="progressbar" style="width: 0%"></div>
-                    </div>`;
-                
-                // Agregar al DOM
-                const instructionCard = document.querySelector('.current-instruction');
-                if (instructionCard) {
-                    instructionCard.appendChild(progressBarElement);
-                }
-                
-                // Configurar el evento timeupdate
-                // Actualizar progreso durante la reproducción
-                audioPlayer.addEventListener('timeupdate', updateProgressBar);
-            }
-            
-            /**
-            * Evento Livewire: Iniciar reproducción de audio
-            */
-            Livewire.on('initAudioPlayback', (url) => {
-                console.log('Iniciando reproducción:', url);
-                
-                stopCurrentAudio();
-                
+            // Función para desbloquear el audio una vez
+            async function unlockAudio() {
+            try {
+                // Crear un único AudioContext que se mantendrá durante toda la simulación
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+                // Crear una única instancia de Audio que reutilizaremos
                 audioPlayer = new Audio();
-
-                // Configurar eventos del reproductor de audio
-                audioPlayer.addEventListener('canplaythrough', () => {
-                    try {
-                        const playPromise = audioPlayer.play();
-                        if (playPromise !== undefined) {
-                            playPromise
-                            .then(() => {
-                                console.log('Reproducción iniciada exitosamente');
-                                createProgressBar();
-                            })
-                            .catch(error => {
-                                console.error('Error iniciando reproducción:', error);
-                                stopCurrentAudio();
-                                Livewire.dispatch('audioEnded');
-                            });
-                        }
-                    } catch (error) {
-                        console.error('Error en reproducción:', error);
-                        stopCurrentAudio();
-                        Livewire.dispatch('audioEnded');
-                    }
-                }, { once: true });
-                
-                // Manejar errores de audio
-                audioPlayer.addEventListener('error', (e) => {
-                    console.error('Error cargando audio:', e);
-                    stopCurrentAudio();
-                    Livewire.dispatch('audioEnded');
-                });
-                
-                // Manejar fin de reproducción
-                audioPlayer.addEventListener('ended', () => {
-                    console.log('Audio finalizado');
-                    // Asegurarse de que la barra llegue al 100% antes de eliminarla
-                    const bar = progressBarElement?.querySelector('.progress-bar');
-                    if (bar) {
-                        bar.style.width = '100%';
-                        // Pequeño retraso antes de limpiar todo
-                        setTimeout(() => {
-                            stopCurrentAudio();
-                            Livewire.dispatch('audioEnded');
-                        }, 100);
-                    } else {
-                        stopCurrentAudio();
-                        Livewire.dispatch('audioEnded');
+        
+                // Marcar como desbloqueado
+                audioUnlocked = true;
+                console.log('Audio inicializado exitosamente');
+        
+            } catch (error) {
+                console.error('Error inicializando audio:', error);
+            }
+        }
+        // Función para reproducir audio
+        function playAudio(url) {
+            if (!audioPlayer) return;
+        
+            stopCurrentAudio();
+        
+            audioPlayer.src = url;
+            audioPlayer.load();
+        
+            const playPromise = audioPlayer.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    console.log('Reproducción iniciada exitosamente');
+                    createProgressBar();
+                }).catch(error => {
+                    console.error('Error en reproducción:', error);
+                    // Si el audio no está desbloqueado, intentar desbloquearlo
+                    if (!audioUnlocked) {
+                        unlockAudio().then(() => {
+                            if (audioUnlocked) {
+                                playAudio(url);
+                            }
+                        });
                     }
                 });
+            }
+        }
 
-                // Iniciar carga del audio
-                audioPlayer.src = url;
-                audioPlayer.load();
+        // Escuchar por el primer clic en la página para desbloquear el audio
+        document.addEventListener('click', async () => {
+            if (!audioUnlocked) {
+                await unlockAudio();
+            }
+        }, { once: true });
+
+        // Evento para iniciar reproducción
+        Livewire.on('initAudioPlayback', (url) => {
+            console.log('Iniciando reproducción:', url);
+            playAudio(url);
+        });
+
+        // Resto de las funciones existentes (createProgressBar, updateProgressBar, etc.)
+        function createProgressBar() {
+            if (!audioPlayer) return;
+        
+            removeProgressBar();
+        
+            progressBarElement = document.createElement('div');
+            progressBarElement.className = 'audio-progress mt-2';
+            progressBarElement.innerHTML = `
+            <div class="progress" style="height: 10px;">
+                <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+            </div>`;
+        
+            const instructionCard = document.querySelector('.current-instruction');
+            if (instructionCard) {
+                instructionCard.appendChild(progressBarElement);
+            }
+        
+            audioPlayer.addEventListener('timeupdate', updateProgressBar);
+        }
+
+        function updateProgressBar() {
+        if (!audioPlayer || !progressBarElement) return;
+            const bar = progressBarElement.querySelector('.progress-bar');
+            if (bar && !isNaN(audioPlayer.duration) && isFinite(audioPlayer.duration)) {
+                const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                bar.style.width = `${progress}%`;
+            }
+        }
+
+        function stopCurrentAudio() {
+            if (audioPlayer) {
+                audioPlayer.pause();
+                audioPlayer.currentTime = 0;
+                removeProgressBar();
+            }
+        }
+
+        function removeProgressBar() {
+            if (progressBarElement) {
+                progressBarElement.remove();
+                progressBarElement = null;
+            }
+        }
+
+        // Manejar eventos de audio
+        if (audioPlayer) {
+            audioPlayer.addEventListener('ended', () => {
+                console.log('Audio finalizado');
+                stopCurrentAudio();
+                Livewire.dispatch('audioEnded');
             });
-            
-            // Evento Livewire: Detener audio actual
+
+            audioPlayer.addEventListener('error', (e) => {
+                console.error('Error en reproducción:', e);
+                stopCurrentAudio();
+                Livewire.dispatch('audioEnded');
+            });
+            }
+
+            // Evento para detener audio
             Livewire.on('stopCurrentAudio', () => {
                 console.log('Deteniendo audio actual');
                 stopCurrentAudio();
             });
         }
+       
         
         /**
         * CONFIGURACIÓN DE BOTONES DEL DESA
