@@ -5,8 +5,9 @@
     <div class="row">
         <!-- Panel izquierdo contiene el DESA trainer -->
         <div class="col-md-8">
-            <div class="card">
+                <div class="card" style="background-color: {{ $scenario->desaTrainer->color ? $scenario->desaTrainer->color: 'white' }}">
                 <div class="card-body p-0">
+
                     <!-- Contenedor del DESA con wire:ignore para evitar re-renders de Livewire 
                         wire:ignore evita que Livewire re-renderice esta sección
                         Es necesario porque los botones del DESA se manejan con JavaScript-->
@@ -638,7 +639,7 @@
             width: 100vw !important;
             height: 100vh !important;
             z-index: 9999;
-            background: white;
+            background-color: {{ $scenario->desaTrainer->color ? $scenario->desaTrainer->color : 'white' }};
             display: flex;
             justify-content: center;
             align-items: center;
