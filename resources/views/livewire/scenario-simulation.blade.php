@@ -5,9 +5,9 @@
     <div class="row">
         <!-- Panel izquierdo contiene el DESA trainer -->
         <div class="col-md-8">
-                <div class="card" style="background-color: {{ $scenario->desaTrainer->color ? $scenario->desaTrainer->color: 'white' }}">
+            {{--<div class="card"> --}}
+            <div class="card" style="background-color: {{ $scenario->desaTrainer->color ? $scenario->desaTrainer->color: 'white' }}">
                 <div class="card-body p-0">
-
                     <!-- Contenedor del DESA con wire:ignore para evitar re-renders de Livewire 
                         wire:ignore evita que Livewire re-renderice esta sección
                         Es necesario porque los botones del DESA se manejan con JavaScript-->
@@ -106,18 +106,6 @@
                 setTimeout(() => {
                     if (!desaWrapper.classList.contains('fullscreen-mode')) {
                         toggleFullscreen();
-                        
-                        // Reactivar botones que estaban activos
-                        /*document.querySelectorAll('.desa-button').forEach(button => {
-                            const polygon = button.querySelector('polygon');
-                            const buttonId = button.getAttribute('data-button-id');
-
-                            if (polygon && polygon.classList.contains('active')) {
-                                Livewire.dispatch('activateButton', { 
-                                    buttonId: parseInt(buttonId)
-                                });
-                            }
-                        }); */
                     }
                 }, 100); // 100ms de delay
             });
@@ -142,8 +130,24 @@
             setupTransitionTimers();        // Configurar temporizadores
             setupAudioHandling();           // Configurar manejo del audio
             setupFullscreenMode();          // Configurar modo pantalla completa
+
+
         });
         
+        // Escuchar eventos de error de simulación
+        Livewire.on('simulationError', (message) => {
+            // Aquí puedes manejar el error como prefieras, por ejemplo:
+            console.error('Error en la simulación:', message);
+            // Podrías mostrar un toast, alert o notificación
+            // Por ejemplo, si usas SweetAlert2:
+                Swal.fire({
+                    title: 'Error',
+                    text: message,
+                    icon: 'error',
+                    confirmButtonText: 'Entendido'
+            });
+        });
+
         /**
         * INICIALIZACIÓN DE BOTONES DEL DESA
         * Crea y configura los botones interactivos sobre la imagen del DESA
@@ -639,6 +643,7 @@
             width: 100vw !important;
             height: 100vh !important;
             z-index: 9999;
+            /* background: white; */
             background-color: {{ $scenario->desaTrainer->color ? $scenario->desaTrainer->color : 'white' }};
             display: flex;
             justify-content: center;

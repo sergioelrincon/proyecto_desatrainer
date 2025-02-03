@@ -50,7 +50,7 @@
                     </th>
                     <th width="30%">Contenido</th>
                     <th>Audio</th>
-                    <th>Botón LED</th>
+                    <th>LED</th>
                     <th width="10%">Acciones</th>
                 </tr>
             </thead>
@@ -83,7 +83,7 @@
                                     {{ $instruction->desaButton->label }}
                                 </span>
                             @else
-                                <span class="text-muted">Sin botón asociado</span>
+                                <span class="text-muted">Sin led asociado</span>
                             @endif
                         </td>
                         <td>
@@ -167,10 +167,10 @@
                             
                             <!-- Añadir este bloque dentro del modal, antes del footer -->
                             <div class="form-group">
-                                <label>Botón DESA LED</label>
+                                <label>LED</label>
                                 <select class="form-control @error('desa_button_id') is-invalid @enderror" 
                                 wire:model="desa_button_id">
-                                <option value="">Seleccione un botón LED (opcional)</option>
+                                <option value="">Seleccione un LED (opcional)</option>
                                 @foreach($availableDesaButtons as $button)
                                 <option value="{{ $button->id }}">
                                     {{ $button->label }} 
