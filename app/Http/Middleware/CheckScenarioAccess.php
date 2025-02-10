@@ -13,8 +13,13 @@ class CheckScenarioAccess
         $user = auth()->user();
         
         if($user):
+
+            // Administradores y profesores pueden ver todos los escenarios
+            if ($user->hasRole(['Administrador', 'Profesor'])) {
+                return $next($request);
+            }
             
-            // Si la ruta tiene un parámetro de escenario, verificar acceso
+            // Para alumnos, verificar que el escenario esté en alguno de sus grupos
             if ($scenario = $request->route('scenario')) {
                 $hasAccess = $user->groups()
                 ->whereHas('scenarios', function($query) use ($scenario) {
