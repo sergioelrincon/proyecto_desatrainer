@@ -11,30 +11,41 @@ use Illuminate\Http\Request;
 class GroupController extends Controller
 {
     protected $allowedPerPage = [10, 25, 50, 100];
-
+    
     public function index(Request $request)
     {
         $perPage = in_array($request->input('per_page'), $this->allowedPerPage) ? $request->input('per_page') : 10;
         
         $sortField = $request->get('sortField', 'name');
         $sortDirection = $request->get('sortDirection', 'asc');
-
+        
         $groups = Group::query()
-            ->orderByField($sortField, $sortDirection)
-            ->filterByName($request->get('search'))
-            ->with(['users', 'scenarios'])
-            ->paginate($perPage);
-
+        ->orderByField($sortField, $sortDirection)
+        ->filterByName($request->get('search'))
+        ->with(['users', 'scenarios'])
+        ->paginate($perPage);
+        
         return view('admin.groups.index', compact('groups'));
     }
-
+    
+    public function show(Group $group)
+    {
+        $group->load(['users' => function($query) {
+            $query->orderBy('name');
+        }, 'scenarios' => function($query) {
+            $query->orderBy('title');
+        }]);
+        
+        return view('admin.groups.show', compact('group'));
+    }
+    
     public function create()
     {
         $users = User::orderBy('name')->get();
         $scenarios = Scenario::orderBy('title')->get();
         return view('admin.groups.create', compact('users', 'scenarios'));
     }
-
+    
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -42,30 +53,46 @@ class GroupController extends Controller
             'description' => 'nullable|string',
             'active' => 'boolean',
             'users' => 'array',
+            'admins' => 'array', // Nuevo campo para administradores
             'scenarios' => 'array'
         ]);
-
+        
         $group = Group::create($validated);
-
+        
+        // Asociar usuarios normales
         if ($request->has('users')) {
-            $group->users()->attach($request->users);
+            $userRoles = collect($request->users)->mapWithKeys(function ($userId) {
+                return [$userId => ['is_admin' => false]];
+            });
+            $group->users()->attach($userRoles);
         }
-
+        
+        // Asociar administradores
+        if ($request->has('admins')) {
+            $adminRoles = collect($request->admins)->mapWithKeys(function ($userId) {
+                return [$userId => ['is_admin' => true]];
+            });
+            $group->users()->attach($adminRoles);
+        }
+        
+        // Asociar escenarios
         if ($request->has('scenarios')) {
             $group->scenarios()->attach($request->scenarios);
         }
-
+        
         return redirect()->route('groups.index')
-            ->with('success', 'Grupo creado correctamente.');
+        ->with('success', 'Grupo creado correctamente.');
     }
-
+    
+    
     public function edit(Group $group)
     {
         $users = User::orderBy('name')->get();
         $scenarios = Scenario::orderBy('title')->get();
         return view('admin.groups.edit', compact('group', 'users', 'scenarios'));
     }
-
+    
+    
     public function update(Request $request, Group $group)
     {
         $validated = $request->validate([
@@ -73,22 +100,59 @@ class GroupController extends Controller
             'description' => 'nullable|string',
             'active' => 'boolean',
             'users' => 'array',
+            'admins' => 'array', // Nuevo campo para administradores
             'scenarios' => 'array'
         ]);
-
+        
         $group->update($validated);
-
-        $group->users()->sync($request->users ?? []);
+        
+        // Eliminar todas las relaciones existentes
+        $group->users()->detach();
+        
+        // Asociar usuarios normales
+        if ($request->has('users')) {
+            $userRoles = collect($request->users)->mapWithKeys(function ($userId) {
+                return [$userId => ['is_admin' => false]];
+            });
+            $group->users()->attach($userRoles);
+        }
+        
+        // Asociar administradores
+        if ($request->has('admins')) {
+            $adminRoles = collect($request->admins)->mapWithKeys(function ($userId) {
+                return [$userId => ['is_admin' => true]];
+            });
+            $group->users()->attach($adminRoles);
+        }
+        
+        // Actualizar escenarios
         $group->scenarios()->sync($request->scenarios ?? []);
-
+        
         return redirect()->route('groups.index')
-            ->with('success', 'Grupo actualizado correctamente.');
+        ->with('success', 'Grupo actualizado correctamente.');
     }
-
+    
     public function destroy(Group $group)
     {
         $group->delete();
         return redirect()->route('groups.index')
-            ->with('success', 'Grupo eliminado correctamente.');
+        ->with('success', 'Grupo eliminado correctamente.');
+    }
+    
+    public function manageScenarios(Request $request, Group $group)
+    {
+        // Verificar si el usuario actual es administrador del grupo
+        if (!auth()->user()->isGroupAdmin($group->id)) {
+            abort(403);
+        }
+        
+        $validated = $request->validate([
+            'scenarios' => 'array'
+        ]);
+        
+        $group->scenarios()->sync($request->scenarios ?? []);
+        
+        return redirect()->back()
+        ->with('success', 'Escenarios actualizados correctamente.');
     }
 }

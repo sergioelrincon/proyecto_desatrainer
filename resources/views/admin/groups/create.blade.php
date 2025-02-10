@@ -39,55 +39,74 @@
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="users">Usuarios</label>
-                    <select name="users[]" id="users" class="select2 form-control" multiple="multiple" data-placeholder="Selecciona los usuarios">
-                        @foreach($users as $user)
-                            <option value="{{ $user->id }}" {{ (collect(old('users'))->contains($user->id)) ? 'selected' : '' }}>
-                                {{ $user->name }} ({{ $user->email }})
-                            </option>
-                        @endforeach
-                    </select>
+                {{-- Sección de asignación de usuarios al grupo --}}
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Asignación de Usuarios al Grupo</h3>
+                    </div>
+                    <div class="card-body">
+                        {{-- Administradores del Grupo --}}
+                        <div class="form-group">
+                            <label for="admin_users">Administradores del Grupo</label>
+                            <select name="admins[]" id="admin_users" class="select2 form-control" multiple="multiple" 
+                                    data-placeholder="Selecciona los administradores del grupo">
+                                @foreach($users as $user)
+                                    <option value="{{ $user->id }}" {{ (collect(old('admins'))->contains($user->id)) ? 'selected' : '' }}>
+                                        {{ $user->name }} ({{ $user->email }})
+                                    </option>
+                                @endforeach
+                            </select>
+                            <small class="form-text text-muted">
+                                Estos usuarios podrán gestionar el grupo y configurar los escenarios disponibles.
+                            </small>
+                        </div>
+
+                        {{-- Miembros del Grupo --}}
+                        <div class="form-group">
+                            <label for="member_users">Miembros del Grupo</label>
+                            <select name="users[]" id="member_users" class="select2 form-control" multiple="multiple" 
+                                    data-placeholder="Selecciona los miembros del grupo">
+                                @foreach($users as $user)
+                                    <option value="{{ $user->id }}" {{ (collect(old('users'))->contains($user->id)) ? 'selected' : '' }}>
+                                        {{ $user->name }} ({{ $user->email }})
+                                    </option>
+                                @endforeach
+                            </select>
+                            <small class="form-text text-muted">
+                                Estos usuarios podrán acceder a los escenarios habilitados para este grupo.
+                            </small>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="scenarios">Escenarios</label>
-                    <select name="scenarios[]" id="scenarios" class="select2 form-control" multiple="multiple" data-placeholder="Selecciona los escenarios">
-                        @foreach($scenarios as $scenario)
-                            <option value="{{ $scenario->id }}" {{ (collect(old('scenarios'))->contains($scenario->id)) ? 'selected' : '' }}>
-                                {{ $scenario->title }}
-                            </option>
-                        @endforeach
-                    </select>
+                {{-- Sección de escenarios --}}
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Escenarios Disponibles</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="scenarios">Escenarios</label>
+                            <select name="scenarios[]" id="scenarios" class="select2 form-control" multiple="multiple" 
+                                    data-placeholder="Selecciona los escenarios">
+                                @foreach($scenarios as $scenario)
+                                    <option value="{{ $scenario->id }}" {{ (collect(old('scenarios'))->contains($scenario->id)) ? 'selected' : '' }}>
+                                        {{ $scenario->title }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <small class="form-text text-muted">
+                                Los escenarios seleccionados estarán disponibles para los miembros de este grupo.
+                            </small>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group mt-4">
                     <button type="submit" class="btn btn-success">Crear Grupo</button>
                     <a href="{{ route('groups.index') }}" class="btn btn-secondary">Cancelar</a>
                 </div>
             </form>
         </div>
     </div>
-@endsection
-
-@section('css')
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap4-theme@1.0.0/dist/select2-bootstrap4.min.css" rel="stylesheet" />
-    <style>
-        .select2-container--bootstrap4 .select2-selection--multiple {
-            min-height: 38px;
-        }
-    </style>
-@endsection
-
-@section('js')
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            $('.select2').select2({
-                theme: 'bootstrap4',
-                width: '100%'
-            });
-        });
-    </script>
 @endsection

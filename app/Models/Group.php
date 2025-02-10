@@ -23,8 +23,22 @@ class Group extends Model
     // Relaciones
     public function users()
     {
-        return $this->belongsToMany(User::class);
+        return $this->belongsToMany(User::class)
+                    ->withPivot('is_admin');
     }
+
+    public function administrators()
+    {
+        return $this->users()
+                    ->wherePivot('is_admin', true);
+    }
+
+    public function members()
+    {
+        return $this->users()
+                    ->wherePivot('is_admin', false);
+    }
+
 
     public function scenarios()
     {

@@ -3,150 +3,147 @@
 @section('title', 'Detalles del Grupo')
 
 @section('content_header')
-    <h1 class="m-0 text-dark">Detalles del Grupo</h1>
+    <div class="d-flex justify-content-between align-items-center">
+        <h1>Detalles del Grupo</h1>
+        <div>
+            <a href="{{ route('groups.edit', $group) }}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Editar
+            </a>
+            <a href="{{ route('groups.index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
 @stop
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">Información del Grupo</h3>
-                <div class="card-tools">
-                    <a href="{{ route('groups.index') }}" class="btn btn-sm btn-info">
-                        <i class="fas fa-arrow-left"></i> Volver
-                    </a>
-                    <a href="{{ route('groups.edit', $group->id) }}" class="btn btn-sm btn-warning">
-                        <i class="fas fa-edit"></i> Editar
-                    </a>
+    <div class="row">
+        <div class="col-12">
+            <!-- Información básica del grupo -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Información General</h3>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Nombre:</dt>
+                        <dd class="col-sm-9">{{ $group->name }}</dd>
+
+                        <dt class="col-sm-3">Descripción:</dt>
+                        <dd class="col-sm-9">{{ $group->description ?: 'No hay descripción' }}</dd>
+
+                        <dt class="col-sm-3">Estado:</dt>
+                        <dd class="col-sm-9">
+                            @if($group->active)
+                                <span class="badge badge-success">Activo</span>
+                            @else
+                                <span class="badge badge-danger">Inactivo</span>
+                            @endif
+                        </dd>
+
+                        <dt class="col-sm-3">Fecha de creación:</dt>
+                        <dd class="col-sm-9">{{ $group->created_at->format('d/m/Y H:i') }}</dd>
+
+                        <dt class="col-sm-3">Última actualización:</dt>
+                        <dd class="col-sm-9">{{ $group->updated_at->format('d/m/Y H:i') }}</dd>
+                    </dl>
                 </div>
             </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-12">
+
+            <!-- Administradores del grupo -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Administradores del Grupo</h3>
+                </div>
+                <div class="card-body">
+                    @if($group->users()->wherePivot('is_admin', true)->count() > 0)
                         <div class="table-responsive">
-                            <table class="table table-bordered">
-                                <tbody>
-                                    <tr>
-                                        <th style="width: 30%">ID</th>
-                                        <td>{{ $group->id }}</td>
-                                    </tr>
+                            <table class="table table-hover">
+                                <thead>
                                     <tr>
                                         <th>Nombre</th>
-                                        <td>{{ $group->name }}</td>
+                                        <th>Email</th>
                                     </tr>
-                                    <tr>
-                                        <th>Descripción</th>
-                                        <td>{{ $group->description ?? 'Sin descripción' }}</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Estado</th>
-                                        <td>
-                                            <span class="badge badge-{{ $group->active ? 'success' : 'danger' }}">
-                                                {{ $group->active ? 'Activo' : 'Inactivo' }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>Fecha de Creación</th>
-                                        <td>{{ $group->created_at->format('d/m/Y H:i') }}</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Última Actualización</th>
-                                        <td>{{ $group->updated_at->format('d/m/Y H:i') }}</td>
-                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($group->users()->wherePivot('is_admin', true)->get() as $admin)
+                                        <tr>
+                                            <td>{{ $admin->name }}</td>
+                                            <td>{{ $admin->email }}</td>
+                                        </tr>
+                                    @endforeach
                                 </tbody>
                             </table>
                         </div>
+                    @else
+                        <p class="text-muted mb-0">No hay administradores asignados.</p>
+                    @endif
+                </div>
+            </div>
 
-                        <!-- Usuarios del grupo -->
-                        <div class="mt-4">
-                            <h4>Usuarios del Grupo</h4>
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-striped">
-                                    <thead>
+            <!-- Miembros del grupo -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Miembros del Grupo</h3>
+                </div>
+                <div class="card-body">
+                    @if($group->users()->wherePivot('is_admin', false)->count() > 0)
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Email</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($group->users()->wherePivot('is_admin', false)->get() as $member)
                                         <tr>
-                                            <th>ID</th>
-                                            <th>Nombre</th>
-                                            <th>Email</th>
-                                            <th>Acciones</th>
+                                            <td>{{ $member->name }}</td>
+                                            <td>{{ $member->email }}</td>
                                         </tr>
-                                    </thead>
-                                    <tbody>
-                                        @forelse($group->users as $user)
-                                            <tr>
-                                                <td>{{ $user->id }}</td>
-                                                <td>{{ $user->name }}</td>
-                                                <td>{{ $user->email }}</td>
-                                                <td>
-                                                    <a href="{{ route('users.show', $user->id) }}" 
-                                                       class="btn btn-sm btn-info" 
-                                                       title="Ver usuario">
-                                                        <i class="fas fa-eye"></i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="4" class="text-center">No hay usuarios asignados a este grupo</td>
-                                            </tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
-                            </div>
+                                    @endforeach
+                                </tbody>
+                            </table>
                         </div>
+                    @else
+                        <p class="text-muted mb-0">No hay miembros asignados.</p>
+                    @endif
+                </div>
+            </div>
 
-                        <!-- Escenarios del grupo -->
-                        <div class="mt-4">
-                            <h4>Escenarios Asignados</h4>
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-striped">
-                                    <thead>
+            <!-- Escenarios asignados -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Escenarios Disponibles</h3>
+                </div>
+                <div class="card-body">
+                    @if($group->scenarios->count() > 0)
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Título</th>
+                                        <th>Descripción</th>
+                                        <th>Categoría</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($group->scenarios as $scenario)
                                         <tr>
-                                            <th>ID</th>
-                                            <th>Nombre</th>
-                                            <th>Acciones</th>
+                                            <td>{{ $scenario->title }}</td>
+                                            <td>{!! $scenario->description !!}</td>
+                                            <td>{{ $scenario->category->name ?? 'Sin categoría' }}</td>
                                         </tr>
-                                    </thead>
-                                    <tbody>
-                                        @forelse($group->scenarios as $scenario)
-                                            <tr>
-                                                <td>{{ $scenario->id }}</td>
-                                                <td>{{ $scenario->name }}</td>
-                                                <td>
-                                                    <a href="{{ route('scenarios.show', $scenario->id) }}" 
-                                                       class="btn btn-sm btn-info" 
-                                                       title="Ver escenario">
-                                                        <i class="fas fa-eye"></i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="3" class="text-center">No hay escenarios asignados a este grupo</td>
-                                            </tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
-                            </div>
+                                    @endforeach
+                                </tbody>
+                            </table>
                         </div>
-                    </div>
+                    @else
+                        <p class="text-muted mb-0">No hay escenarios asignados.</p>
+                    @endif
                 </div>
             </div>
         </div>
     </div>
-</div>
-@stop
-
-@section('css')
-    <style>
-        .table th {
-            background-color: #f8f9fa;
-        }
-    </style>
-@stop
-
-@section('js')
-    <script>
-    </script>
 @stop
