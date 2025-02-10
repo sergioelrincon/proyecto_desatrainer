@@ -17,7 +17,8 @@ class GroupController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('role:Administrador', ['create', 'store', 'destroy'])
+            new Middleware('role:Administrador', ['create', 'store', 'destroy']),
+            'permission:manage_groups'
         ];
     }
 

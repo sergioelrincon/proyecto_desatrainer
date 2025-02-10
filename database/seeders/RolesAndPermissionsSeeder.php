@@ -43,7 +43,8 @@ class RolesAndPermissionsSeeder extends Seeder
         $profesor->givePermissionTo([
             'manage_group_scenarios',
             'view_all_scenarios',
-            'play_scenarios'
+            'play_scenarios',
+            'manage_groups'
         ]);
 
         // Crear rol Alumno
