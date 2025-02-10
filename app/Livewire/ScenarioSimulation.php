@@ -52,9 +52,6 @@ class ScenarioSimulation extends Component
     {
         $this->isPlaying = true; // Activa la simulación
         $this->loopCounts = []; // Resetea los contadores de bucles
-        
-        // Disparar evento para activar fullscreen
-        $this->dispatch('startFullscreen');
 
         // Busca la transición inicial (is_initual = true)
         $firstTransition = Transition::whereHas('fromInstruction', function($query) {
@@ -67,6 +64,9 @@ class ScenarioSimulation extends Component
             $this->handleError('No se ha definido una transición inicial');
             return;
         }
+
+        // Disparar evento para activar fullscreen
+        $this->dispatch('startFullscreen');
         
         if (!$this->validateTransition($firstTransition)) {
             return;

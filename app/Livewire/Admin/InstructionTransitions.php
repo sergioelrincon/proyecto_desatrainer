@@ -100,6 +100,7 @@ class InstructionTransitions extends Component
     {
         if ($this->scenario->desa_trainer_id) {
             $this->availableDesaButtons = DesaButton::where('desa_trainer_id', $this->scenario->desa_trainer_id)
+            ->where('is_led', false)
             ->get();
         }
     }

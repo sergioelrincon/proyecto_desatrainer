@@ -88,7 +88,7 @@
                                    class="btn btn-sm btn-info" 
                                    data-toggle="tooltip" 
                                    data-placement="top" 
-                                   title="Editar botones">
+                                   title="Editar elementos">
                                    <i class="fas fa-toggle-on"></i>
                                 </a>
                                 <form action="{{ route('desa-trainers.destroy', $trainer->id) }}" 

@@ -33,10 +33,10 @@
                         <dt class="col-sm-3">Actualizado:</dt>
                         <dd class="col-sm-9">{{ $desaTrainer->updated_at->format('d/m/Y H:i') }}</dd>
                         
-                        <dt class="col-sm-3">Total botones:</dt>
+                        <dt class="col-sm-3">Total de elementos:</dt>
                         <dd class="col-sm-9">
                             <span class="badge bg-primary">
-                                {{ $desaTrainer->buttons->count() }} botones configurados
+                                {{ $desaTrainer->buttons->count() }} elementos configurados
                             </span>
                         </dd>
                     </dl>
@@ -72,7 +72,7 @@
                 <div class="card-body">
                     <div class="alert alert-info" wire:loading.remove> <!-- Muestra este mensaje cuando Livewire no está cargando --> 
                         <i class="fas fa-info-circle"></i> 
-                        Click en "Nuevo Botón" y después dibuja el área haciendo clicks en la imagen.
+                        Click en "Nuevo elemento" y después dibuja el área haciendo clicks en la imagen.
                         Doble click para terminar el área.
                     </div>
                     <div wire:loading> <!-- Muestra este mensaje cuando Livewire está procesando una acción -->
@@ -91,11 +91,11 @@
             <div class="card">
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
-                        <h3 class="card-title">Botones</h3>
+                        <h3 class="card-title">Elementos interactivos</h3>
                         <button type="button" 
                         class="btn btn-primary btn-sm"
                         wire:click="startNewButton"> <!-- Llama al método 'startNewButton' cuando se hace clic -->
-                        <i class="fas fa-plus"></i> Nuevo Botón
+                        <i class="fas fa-plus"></i> Nuevo elemento
                     </button>
                 </div>
             </div>
@@ -105,7 +105,7 @@
                     <div class="card bg-light">
                         <div class="card-body">
                             <h5 class="card-title">
-                                {{ $editingButton ? 'Editar Botón' : 'Nuevo Botón' }}
+                                {{ $editingButton ? 'Editar' : 'Nuevo' }}
                             </h5>
                             <form wire:submit.prevent="saveButton"> <!-- Llama al método 'saveButton' en el backend al enviar el formulario -->
                                 <div class="form-group mt-3">
@@ -152,10 +152,13 @@
                                             Es un led
                                         </label>
                                     </div>
-                                    <small class="form-text text-muted">
-                                        Activar para los leds
+                                    <small class="badge bg-warning px-2 py-1 form-text text-muted">
+                                        Activar para los leds, si no, actuará como botón
                                     </small>
+
+
                                 </div>
+                                
                                 
                                 <!-- Opción de parpadeo -->
                                 <div class="form-group mt-3">
@@ -202,7 +205,7 @@
             
             <!-- Lista de botones -->
             <div class="mt-3">
-                <h5>Botones existentes</h5><br>
+                <h5>Elementos existentes</h5><br>
                 @forelse($desaTrainer->buttons as $button)
                 <div class="button-item card mb-2">
                     <div class="card-body p-2">
