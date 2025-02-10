@@ -24,7 +24,8 @@ class DesaTrainerRequest extends FormRequest
         $rules = [
             'name' => 'required|string|max:255',
             'model' => 'required|string|max:255',
-            'description' => 'nullable|string'
+            'description' => 'nullable|string',
+            'color' => 'nullable|string|max:255',
         ];
 
         // Si es una creación nueva (POST) o si se está actualizando y se incluye una imagen

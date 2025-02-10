@@ -11,7 +11,8 @@ class DesaTrainer extends Model
         'model',
         'description',
         'image',
-        'settings'
+        'settings',
+        'color'
     ];
 
     protected $casts = [

@@ -6,6 +6,7 @@ use Livewire\Component;
 use App\Models\Instruction;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
+use App\Models\DesaButton;
 
 class ScenarioInstructions extends Component
 {
@@ -18,6 +19,7 @@ class ScenarioInstructions extends Component
     public $sortField = 'title';
     public $sortDirection = 'asc';
     public $search = '';
+    public $availableDesaButtons = []; //añadimos los desabuttons que vamos a poder asociar ahora a las instrucciones
 
     
     // Form fields
@@ -26,6 +28,8 @@ class ScenarioInstructions extends Component
     public $audio_file;
     public $editingInstructionId = null;
     public $removeAudio = false;
+    public $desa_button_id = null;
+
 
     protected $queryString = [
         'sortField' => ['except' => 'created_at'],
@@ -43,6 +47,7 @@ class ScenarioInstructions extends Component
         'title' => 'required|min:3',
         'content' => 'required',
         'audio_file' => 'nullable|file|mimes:mp3,wav|max:10240',
+        'desa_button_id' => 'nullable|exists:desa_buttons,id',
     ];
     
     // Mensajes personalizados
@@ -52,12 +57,23 @@ class ScenarioInstructions extends Component
         'content.required' => 'El campo contenido es obligatorio.',
         'audio_file.mimes' => 'El archivo de audio debe ser de tipo mp3 o wav.',
         'audio_file.max' => 'El archivo de audio no debe exceder los 10MB.',
+        'desa_button_id.exists' => 'El botón DESA seleccionado no es válido.',
     ];
 
     public function mount($scenario)
     {
         $this->scenario = $scenario;
         $this->loadInstructions();
+        $this->loadDesaButtons();
+    }
+
+    private function loadDesaButtons()
+    {
+        if ($this->scenario->desa_trainer_id) {
+            $this->availableDesaButtons = DesaButton::where('desa_trainer_id', $this->scenario->desa_trainer_id)
+                ->where('is_led', true)
+                ->get();
+        }
     }
     
     public function loadInstructions()
@@ -101,6 +117,7 @@ class ScenarioInstructions extends Component
         $this->editingInstructionId = $instructionId;
         $this->title = $instruction->title;
         $this->content = $instruction->content;
+        $this->desa_button_id = $instruction->desa_button_id;
         $this->showModal = true;
         $this->isEditing = true;
         
@@ -114,6 +131,7 @@ class ScenarioInstructions extends Component
         $data = [
             'title' => $this->title,
             'content' => $this->content,
+            'desa_button_id' => $this->desa_button_id ? $this->desa_button_id : null,
         ];
         
         if ($this->isEditing) {
@@ -189,7 +207,7 @@ class ScenarioInstructions extends Component
     
     private function resetForm()
     {
-        $this->reset(['title', 'content', 'audio_file', 'editingInstructionId', 'removeAudio']);
+        $this->reset(['title', 'content', 'audio_file', 'editingInstructionId', 'removeAudio', 'desa_button_id']);
         $this->resetValidation(); // Añade esta línea para limpiar los errores de validación
     }
     

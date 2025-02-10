@@ -71,7 +71,9 @@ class DesatrainerController extends Controller
 
     public function update(DesaTrainerRequest $request, DesaTrainer $desaTrainer)
     {
+
         $validatedData = $request->validated();
+
 
         if ($request->hasFile('image')) {
             // Eliminar imagen anterior
