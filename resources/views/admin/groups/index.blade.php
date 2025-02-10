@@ -12,9 +12,11 @@
         <div class="card">
             <div class="bg-default p-4 d-flex align-items-center justify-content-between">
                 <div class="buttons">
+                    @if(auth()->user()->hasRole('Administrador'))
                     <a href="{{ route('groups.create') }}" class="btn btn-info btn-sm">
                         <i class="fa fa-plus fa-fw"></i> Crear nuevo grupo
                     </a>
+                    @endif
                 </div>
             </div>
             
@@ -76,6 +78,7 @@
                                 <a href="{{ route('groups.edit', $group->id) }}" class="btn btn-sm btn-warning" title="Editar">
                                     <i class="fas fa-edit"></i>
                                 </a>
+                                @if(auth()->user()->hasRole('Administrador'))
                                 <form action="{{ route('groups.destroy', $group->id) }}" method="POST" style="display:inline;">
                                     @csrf
                                     @method('DELETE')
@@ -83,6 +86,7 @@
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
+                                @endif
                             </td>
                         </tr>
                         @endforeach

@@ -50,7 +50,7 @@
                             <label for="admin_users">Administradores del Grupo</label>
                             <select name="admins[]" id="admin_users" class="select2 form-control" multiple="multiple" 
                                     data-placeholder="Selecciona los administradores del grupo">
-                                @foreach($users as $user)
+                                @foreach($teachers as $user)
                                     <option value="{{ $user->id }}" {{ (collect(old('admins'))->contains($user->id)) ? 'selected' : '' }}>
                                         {{ $user->name }} ({{ $user->email }})
                                     </option>
@@ -66,7 +66,7 @@
                             <label for="member_users">Miembros del Grupo</label>
                             <select name="users[]" id="member_users" class="select2 form-control" multiple="multiple" 
                                     data-placeholder="Selecciona los miembros del grupo">
-                                @foreach($users as $user)
+                                @foreach($students as $user)
                                     <option value="{{ $user->id }}" {{ (collect(old('users'))->contains($user->id)) ? 'selected' : '' }}>
                                         {{ $user->name }} ({{ $user->email }})
                                     </option>

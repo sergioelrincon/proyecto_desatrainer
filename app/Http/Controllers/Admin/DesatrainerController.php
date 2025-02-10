@@ -6,9 +6,20 @@ use App\Http\Requests\DesaTrainerRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Models\DesaTrainer;
+use Illuminate\Routing\Controllers\HasMiddleware;
 
-class DesatrainerController extends Controller
+class DesatrainerController extends Controller implements HasMiddleware
 {
+
+    
+    public static function middleware(): array
+    {
+        return [
+            'permission:manage_desa_trainers',
+        ];
+    }
+    
+
     protected $allowedPerPage = [10, 25, 50, 100];
 
     public function index(Request $request)

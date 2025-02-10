@@ -8,14 +8,26 @@ use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Http\Requests\ScenarioRequest; // Asegúrate de importar el request
 use App\Models\DesaTrainer;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Routing\Controllers\Middleware;
 
 
-class ScenarioController extends Controller
+
+class ScenarioController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('role:Administrador', ['index', 'create', 'store', 'edit', 'update', 'destroy']),
+        ];
+    }
+
     protected $allowedPerPage = [10, 25, 50, 100];
     
     public function index(Request $request)
     {
+
         $perPage = in_array($request->input('per_page'), $this->allowedPerPage) ? $request->input('per_page') : 10;
         
         $sortField = $request->get('sortField', 'title');

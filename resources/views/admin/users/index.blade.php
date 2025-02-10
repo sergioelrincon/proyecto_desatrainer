@@ -48,7 +48,7 @@
                                 </a>
                             </th>
                             <th>Grupo</th>
-                            {{-- <th>Rol</th> --}}
+                            <th>Rol</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -58,15 +58,24 @@
                             <td>{{ $user->name }}</td>
                             <td>{{ $user->email }}</td>
                             <td> 
-                                 @foreach($user->groups as $group)
-                                    <span class="badge badge-warning mr-1">{{ $group->name }}</span>
+                                @foreach($user->groups as $group)
+                                <span class="badge badge-warning mr-1">{{ $group->name }}</span>
                                 @endforeach
                             </td>
-                           {{--}} <td>
+                            <td>
                                 @foreach($user->roles as $role)
-                                    <span class="badge badge-info mr-1">{{ $role->name }}</span>
+                                @php
+                                // Define un color diferente para cada rol
+                                $roleColor = match($role->name) {
+                                    'Administrador' => 'bg-olive', // rojo para administrador
+                                    'Profesor' => 'bg-teal', // amarillo para editor
+                                    'Alumno' => 'bg-lime', // verde para usuario
+                                    default => 'bg-primary', // color por defecto
+                                };
+                                @endphp
+                                    <span class="badge {{ $roleColor }} mr-1">{{ $role->name }}</span>
                                 @endforeach
-                            </td> --}}
+                            </td> 
                             <td>
                                 <a href="{{ route('users.show', $user->id) }}" class="btn btn-sm btn-info" title="Ver">
                                     <i class="fas fa-eye"></i>

@@ -7,9 +7,20 @@ use App\Models\Group;
 use App\Models\User;
 use App\Models\Scenario;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class GroupController extends Controller
+
+class GroupController extends Controller implements HasMiddleware
 {
+
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('role:Administrador', ['create', 'store', 'destroy'])
+        ];
+    }
+
     protected $allowedPerPage = [10, 25, 50, 100];
     
     public function index(Request $request)
@@ -18,13 +29,28 @@ class GroupController extends Controller
         
         $sortField = $request->get('sortField', 'name');
         $sortDirection = $request->get('sortDirection', 'asc');
-        
-        $groups = Group::query()
+        /* En el caso de que un profesor pueda administrar todos los grupos */
+       /* $groups = Group::query()
         ->orderByField($sortField, $sortDirection)
         ->filterByName($request->get('search'))
         ->with(['users', 'scenarios'])
-        ->paginate($perPage);
-        
+        ->paginate($perPage); */
+
+
+        $query = Group::query()
+        ->orderByField($sortField, $sortDirection)
+        ->filterByName($request->get('search'))
+        ->with(['users', 'scenarios']);
+
+        // Si el usuario es profesor, solo mostrar sus grupos
+        if (auth()->user()->hasRole('Profesor')) {
+            $query->whereHas('users', function($q) {
+                $q->where('users.id', auth()->id())
+                ->where('is_admin', true);  // Solo grupos donde es administrador
+            });
+        }
+        $groups = $query->paginate($perPage);
+
         return view('admin.groups.index', compact('groups'));
     }
     
@@ -41,9 +67,10 @@ class GroupController extends Controller
     
     public function create()
     {
-        $users = User::orderBy('name')->get();
+        $teachers = User::role('Profesor')->orderBy('name')->get();
+        $students = User::role('Alumno')->orderBy('name')->get();
         $scenarios = Scenario::orderBy('title')->get();
-        return view('admin.groups.create', compact('users', 'scenarios'));
+        return view('admin.groups.create', compact('teachers', 'students', 'scenarios'));
     }
     
     public function store(Request $request)
@@ -74,7 +101,7 @@ class GroupController extends Controller
             });
             $group->users()->attach($adminRoles);
         }
-        
+    
         // Asociar escenarios
         if ($request->has('scenarios')) {
             $group->scenarios()->attach($request->scenarios);
@@ -87,11 +114,11 @@ class GroupController extends Controller
     
     public function edit(Group $group)
     {
-        $users = User::orderBy('name')->get();
+        $students = User::role('Alumno')->orderBy('name')->get();
+        $teachers = User::role('Profesor')->orderBy('name')->get();
         $scenarios = Scenario::orderBy('title')->get();
-        return view('admin.groups.edit', compact('group', 'users', 'scenarios'));
+        return view('admin.groups.edit', compact('group', 'teachers', 'students', 'scenarios'));
     }
-    
     
     public function update(Request $request, Group $group)
     {

@@ -29,10 +29,12 @@
                     </x-slot>
                     
                     <x-slot name="content">
+                        @if(!Auth::user()->hasRole('Alumno'))
                         <x-dropdown-link href="{{ route('dashboard') }}">
                             <i class="fas fa-tachometer-alt fa-fw mr-2"></i>
                             {{ __('Dashboard') }}
                         </x-dropdown-link>
+                        @endif
                         
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">

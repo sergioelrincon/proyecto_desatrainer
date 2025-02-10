@@ -6,10 +6,17 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Http\Requests\CategoryRequest;
+use Illuminate\Routing\Controllers\HasMiddleware;
 
-
-class CategoryController extends Controller
+class CategoryController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            'permission:manage_scenarios',
+        ];
+    }
+
     protected $allowedPerPage = [10, 25, 50, 100];
 
     public function index(Request $request)

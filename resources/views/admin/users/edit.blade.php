@@ -57,6 +57,25 @@
                                 @enderror
                             </div>
 
+                            <div class="form-group">
+                                <label for="roles">Roles</label>
+                                <select name="roles[]" 
+                                        id="roles" 
+                                        class="select2 form-control @error('roles') is-invalid @enderror" 
+                                        multiple="multiple" 
+                                        data-placeholder="Selecciona los roles">
+                                    @foreach($roles as $role)
+                                        <option value="{{ $role->id }}" 
+                                            {{ $user->hasRole($role->name) ? 'selected' : '' }}>
+                                            {{ $role->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('roles')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
                             {{-- <div class="form-group">
                                 <label for="roles">Roles</label>
                                 <select name="roles[]" 

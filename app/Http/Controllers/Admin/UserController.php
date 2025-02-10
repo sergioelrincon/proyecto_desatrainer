@@ -7,14 +7,22 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Http\Requests\UserRequest;
 use App\Models\Group;
+//add Role spatie
+use Spatie\Permission\Models\Role;
+use Illuminate\Routing\Controllers\HasMiddleware;
 
-
-
-class UserController extends Controller
+class UserController extends Controller implements HasMiddleware
 {
     /**
     * Display a listing of the resource.
     */
+
+    public static function middleware(): array
+    {
+        return [
+            'permission:manage_users',
+        ];
+    }
     
     protected $allowedPerPage = [10, 25, 50, 100];
     
@@ -56,10 +64,10 @@ class UserController extends Controller
             'email' => $request->email,
             'password' => bcrypt($request->password),
         ]);
-
+        
         // Asignar grupos si existen
         /* if ($request->has('groups')) {
-            $user->groups()->attach($request->groups);
+        $user->groups()->attach($request->groups);
         }
         */
         
@@ -71,7 +79,7 @@ class UserController extends Controller
     */
     public function show(User $user)
     {
-       // $user->load(['roles', 'groups']); // Cargar relaciones
+        // $user->load(['roles', 'groups']); // Cargar relaciones
         return view('admin.users.show', compact('user'));
     }
     
@@ -81,7 +89,8 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $groups = Group::orderBy('name')->get();
-        return view('admin.users.edit', compact('user', 'groups'));
+        $roles = Role::orderBy('name')->get(); // 
+        return view('admin.users.edit', compact('user', 'groups', 'roles'));
     }
     
     /**
@@ -100,14 +109,12 @@ class UserController extends Controller
         
         $user->update($userData);
         
-        // Sincronizar grupos
-        /*if ($request->has('groups')) {
-            $user->groups()->sync($request->groups);
-        } else {
-            $user->groups()->detach();
+        // Sincronizar roles
+        if ($request->has('roles')) {
+            // Obtener los roles por ID
+            $roles = Role::whereIn('id', $request->roles)->get();
+            $user->syncRoles($roles);
         }
-        */
-        
         return redirect()->route('users.index')->with('success', 'Usuario actualizado correctamente.');
     }
     
@@ -117,7 +124,7 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         $user->groups()->detach();
-
+        
         $user->delete();
         return redirect()->route('users.index')->with('success', 'Usuario eliminado correctamente.');
     }

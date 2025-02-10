@@ -50,26 +50,37 @@
                     {{-- Administradores del Grupo --}}
                     <div class="form-group">
                         <label for="admin_users">Administradores del Grupo</label>
-                        <select name="admins[]" id="admin_users" class="select2 form-control" multiple="multiple" 
-                        data-placeholder="Selecciona los administradores del grupo">
-                        @foreach($users as $user)
+                        <select name="admins[]" 
+                        id="admin_users" 
+                        class="select2 form-control" 
+                        multiple="multiple" 
+                        data-placeholder="Selecciona los administradores del grupo"
+                        {{ auth()->user()->hasRole('Profesor') ? 'disabled' : '' }}>
+                        @foreach($teachers as $user)
                         <option value="{{ $user->id }}" 
                             {{ (collect(old('admins', $group->users()->wherePivot('is_admin', true)->pluck('users.id')))->contains($user->id)) ? 'selected' : '' }}>
                             {{ $user->name }} ({{ $user->email }})
                         </option>
                         @endforeach
                     </select>
+                    @if(auth()->user()->hasRole('Profesor'))
+                    {{-- Campo oculto para mantener los valores cuando el select está disabled --}}
+                    @foreach($group->users()->wherePivot('is_admin', true)->pluck('users.id') as $adminId)
+                    <input type="hidden" name="admins[]" value="{{ $adminId }}">
+                    @endforeach
+                    @endif
                     <small class="form-text text-muted">
                         Estos usuarios podrán gestionar el grupo y configurar los escenarios disponibles.
                     </small>
                 </div>
+                
                 
                 {{-- Miembros del Grupo --}}
                 <div class="form-group">
                     <label for="member_users">Miembros del Grupo</label>
                     <select name="users[]" id="member_users" class="select2 form-control" multiple="multiple" 
                     data-placeholder="Selecciona los miembros del grupo">
-                    @foreach($users as $user)
+                    @foreach($students as $user)
                     <option value="{{ $user->id }}" 
                         {{ (collect(old('users', $group->users()->wherePivot('is_admin', false)->pluck('users.id')))->contains($user->id)) ? 'selected' : '' }}>
                         {{ $user->name }} ({{ $user->email }})

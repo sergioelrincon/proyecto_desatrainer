@@ -312,10 +312,22 @@ return [
                 [
                     'text' => 'Usuarios',
                     'url' => 'admin/users',
+                    'can' => 'manage_users',
                 ],
                 [
                     'text' => 'Grupos',
                     'url' => 'admin/groups',
+                    'can' => 'manage_groups',
+                ],
+                [
+                    'text' => 'Roles',
+                    'url' => 'admin/roles',
+                    'can' => 'manage_users',
+                ],
+                [
+                    'text' => 'Permisos',
+                    'url' => 'admin/permissions',
+                    'can' => 'manage_users',
                 ],
             ],
         
@@ -327,10 +339,12 @@ return [
                 [
                     'text' => 'Categorías',
                     'url' => 'admin/categories',
+                    'can' => 'manage_scenarios',
                 ],
                 [
                     'text' => 'Escenarios',
                     'url' => 'admin/scenarios',
+                    'can' => 'manage_scenarios',
                 ],
                 
                 /*
@@ -346,6 +360,7 @@ return [
                 [
                     'text' => 'DESA Trainers',
                     'url' => 'admin/desa-trainers',
+                    'can' => 'manage_desa_trainers',
                 ]
                 
             ],

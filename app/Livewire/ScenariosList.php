@@ -60,57 +60,58 @@ class ScenariosList extends Component
     * Renderiza el componente
     * Construye la consulta con los filtros aplicados
     * Retorna la vista con los datos necesarios
-    */
-    public function render()
-    {
-        // Iniciamos la consulta base
-        $scenariosQuery = Scenario::query()
-            // Filtramos por la categoría seleccionada
-            ->where('category_id', $this->categoryId)
-            // Cargamos las relaciones necesarias
-            ->with(['category', 'desaTrainer', 'instructions']);
-    
-        // Si hay término de búsqueda, filtramos por título o descripción
-        if ($this->search) {
-            $scenariosQuery->where(function($q) {
-                $q->where('title', 'LIKE', '%' . $this->search . '%')
-                  ->orWhere('description', 'LIKE', '%' . $this->search . '%');
-            });
-        }
-    
-        // Si hay DESA Trainer seleccionado, filtramos por él
-        if ($this->desaTrainerId) {
-            $scenariosQuery->where('desa_trainer_id', $this->desaTrainerId);
-        }
-    
-        // Si hay usuario autenticado, filtramos por sus grupos
-        if ($user = auth()->user()) {
+*/
+public function render()
+{
+    // Iniciamos la consulta base
+    $scenariosQuery = Scenario::query()
+        // Filtramos por la categoría seleccionada
+        ->where('category_id', $this->categoryId)
+        // Cargamos las relaciones necesarias
+        ->with(['category', 'desaTrainer', 'instructions']);
+
+    // Si hay término de búsqueda, filtramos por título o descripción
+    if ($this->search) {
+        $scenariosQuery->where(function($q) {
+            $q->where('title', 'LIKE', '%' . $this->search . '%')
+              ->orWhere('description', 'LIKE', '%' . $this->search . '%');
+        });
+    }
+
+    // Si hay DESA Trainer seleccionado, filtramos por él
+    if ($this->desaTrainerId) {
+        $scenariosQuery->where('desa_trainer_id', $this->desaTrainerId);
+    }
+
+    // Si hay usuario autenticado
+    if ($user = auth()->user()) {
+        // Si NO es admin ni profesor, filtramos por sus grupos
+        if (!$user->hasRole(['Administrador', 'Profesor'])) {
             $scenariosQuery->whereHas('groups', function($query) use ($user) {
                 $query->whereIn('groups.id', $user->groups->pluck('id'));
             });
         }
-    
-        // Ordenamos y paginamos los resultados
-        $scenarios = $scenariosQuery
-            ->orderBy('title')
-            ->paginate(6);
-    
-        // Obtenemos todos los DESA Trainers para el selector
-        $desaTrainers = DesaTrainer::all();
-
-
-        // Si no hay usuario autenticado, retornamos una colección vacía de escenarios
-        if (!auth()->user()) {
-            return view('livewire.scenarios-list', [
-                'scenarios' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 6),
-                'desaTrainers' => $desaTrainers,
-            ]);
-        }
-    
-        // Retornamos la vista con los datos necesarios
+        // Si es admin o profesor, verá todos los escenarios (no aplicamos filtro)
+    } else {
+        // Si no hay usuario autenticado, retornamos una colección vacía
         return view('livewire.scenarios-list', [
-            'scenarios' => $scenarios,
-            'desaTrainers' => $desaTrainers,
+            'scenarios' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 6),
+            'desaTrainers' => DesaTrainer::all(),
         ]);
-    }  
+    }
+
+    // Ordenamos y paginamos los resultados
+    $scenarios = $scenariosQuery
+        ->orderBy('title')
+        ->paginate(6);
+
+    // Obtenemos todos los DESA Trainers para el selector
+    $desaTrainers = DesaTrainer::all();
+
+    // Retornamos la vista con los datos necesarios
+    return view('livewire.scenarios-list', [
+        'scenarios' => $scenarios,
+        'desaTrainers' => $desaTrainers,
+    ]);
+}
 }
