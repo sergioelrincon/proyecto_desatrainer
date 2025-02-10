@@ -97,6 +97,15 @@ class ScenariosList extends Component
     
         // Obtenemos todos los DESA Trainers para el selector
         $desaTrainers = DesaTrainer::all();
+
+
+        // Si no hay usuario autenticado, retornamos una colección vacía de escenarios
+        if (!auth()->user()) {
+            return view('livewire.scenarios-list', [
+                'scenarios' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 6),
+                'desaTrainers' => $desaTrainers,
+            ]);
+        }
     
         // Retornamos la vista con los datos necesarios
         return view('livewire.scenarios-list', [

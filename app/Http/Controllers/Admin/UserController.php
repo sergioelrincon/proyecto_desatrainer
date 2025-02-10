@@ -57,10 +57,11 @@ class UserController extends Controller
             'password' => bcrypt($request->password),
         ]);
 
-          // Asignar grupos si existen
-          if ($request->has('groups')) {
+        // Asignar grupos si existen
+        /* if ($request->has('groups')) {
             $user->groups()->attach($request->groups);
         }
+        */
         
         return redirect()->route('users.index')->with('success', 'Usuario creado correctamente.');
     }
@@ -70,7 +71,7 @@ class UserController extends Controller
     */
     public function show(User $user)
     {
-        $user->load(['roles', 'groups']); // Cargar relaciones
+       // $user->load(['roles', 'groups']); // Cargar relaciones
         return view('admin.users.show', compact('user'));
     }
     
@@ -100,11 +101,12 @@ class UserController extends Controller
         $user->update($userData);
         
         // Sincronizar grupos
-        if ($request->has('groups')) {
+        /*if ($request->has('groups')) {
             $user->groups()->sync($request->groups);
         } else {
             $user->groups()->detach();
         }
+        */
         
         return redirect()->route('users.index')->with('success', 'Usuario actualizado correctamente.');
     }

@@ -57,25 +57,6 @@
                                 @enderror
                             </div>
 
-                            <div class="form-group">
-                                <label for="groups">Grupos</label>
-                                <select name="groups[]" 
-                                        id="groups" 
-                                        class="select2 form-control @error('groups') is-invalid @enderror" 
-                                        multiple="multiple" 
-                                        data-placeholder="Selecciona los grupos">
-                                    @foreach($groups as $group)
-                                        <option value="{{ $group->id }}" 
-                                            {{ (collect(old('groups', $user->groups->pluck('id')))->contains($group->id)) ? 'selected' : '' }}>
-                                            {{ $group->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('groups')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
                             {{-- <div class="form-group">
                                 <label for="roles">Roles</label>
                                 <select name="roles[]" 

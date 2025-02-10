@@ -31,17 +31,6 @@
                     <label for="email">Correo Electrónico</label>
                     <input type="email" name="email" class="form-control" value="{{ old('email') }}" required>
                 </div>
-
-                <div class="form-group">
-                    <label for="groups">Grupos</label>
-                    <select name="groups[]" id="groups" class="select2 form-control" multiple="multiple" data-placeholder="Selecciona los grupos">
-                        @foreach($groups as $group)
-                            <option value="{{ $group->id }}" {{ (collect(old('groups'))->contains($group->id)) ? 'selected' : '' }}>
-                                {{ $group->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
                 
                 <div class="form-group">
                     <label for="password">Contraseña</label>
