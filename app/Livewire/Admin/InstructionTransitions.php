@@ -116,6 +116,62 @@ class InstructionTransitions extends Component
     
     
     
+    /* public function loadTransitions()
+    {
+    // Cargar todas las transiciones del escenario
+    $allTransitions = Transition::with(['fromInstruction', 'toInstruction'])
+    ->whereHas('fromInstruction', function($q) {
+    $q->where('scenario_id', $this->scenario->id);
+    })
+    ->when($this->search, function($query) {
+    $query->whereHas('fromInstruction', function($q) {
+    $q->where('title', 'like', '%' . $this->search . '%');
+    })->orWhereHas('toInstruction', function($q) {
+    $q->where('title', 'like', '%' . $this->search . '%');
+    });
+    })
+    ->orderBy('is_initial', 'desc')
+    ->orderByRaw('CAST((SELECT title FROM instructions WHERE instructions.id = transitions.from_instruction_id) AS UNSIGNED)')
+    ->get();
+    
+    // Si hay una transición inicial, calcular el flujo principal
+    $initialTransition = $allTransitions->where('is_initial', true)->first();
+    
+    if ($initialTransition) {
+    $processedTransitions = collect();
+    
+    // Función recursiva para marcar las transiciones en el flujo
+    $markTransitionsInFlow = function($currentInstructionId) use (&$markTransitionsInFlow, &$processedTransitions, $allTransitions) {
+    $nextTransitions = $allTransitions
+    ->where('from_instruction_id', $currentInstructionId)
+    ->whereNotIn('id', $processedTransitions->pluck('id'));
+    
+    foreach ($nextTransitions as $transition) {
+    $processedTransitions->push($transition);
+    $markTransitionsInFlow($transition->to_instruction_id);
+    }
+    };
+    
+    // Comenzar el marcado desde la transición inicial
+    $processedTransitions->push($initialTransition);
+    $markTransitionsInFlow($initialTransition->to_instruction_id);
+    
+    // Marcar cada transición como activa o inactiva
+    $allTransitions = $allTransitions->map(function($transition) use ($processedTransitions) {
+    $transition->is_in_flow = $processedTransitions->contains('id', $transition->id);
+    return $transition;
+    });
+    } else {
+    // Si no hay transición inicial, todas las transiciones están activas
+    $allTransitions = $allTransitions->map(function($transition) {
+    $transition->is_in_flow = true;
+    return $transition;
+    });
+    }
+    
+    $this->transitions = $allTransitions;
+    }*/
+    
     public function loadTransitions()
     {
         // Cargar todas las transiciones del escenario
@@ -130,39 +186,70 @@ class InstructionTransitions extends Component
                 $q->where('title', 'like', '%' . $this->search . '%');
             });
         })
-        ->orderBy('is_initial', 'desc')
-        ->orderByRaw('CAST((SELECT title FROM instructions WHERE instructions.id = transitions.from_instruction_id) AS UNSIGNED)')
         ->get();
         
-        // Si hay una transición inicial, calcular el flujo principal
+        // Encontrar la transición inicial
         $initialTransition = $allTransitions->where('is_initial', true)->first();
         
         if ($initialTransition) {
-            $processedTransitions = collect();
+            $orderedTransitions = collect([$initialTransition]);
+            $processedIds = collect([$initialTransition->id]);
+            $currentInstructionId = $initialTransition->to_instruction_id;
             
-            // Función recursiva para marcar las transiciones en el flujo
-            $markTransitionsInFlow = function($currentInstructionId) use (&$markTransitionsInFlow, &$processedTransitions, $allTransitions) {
-                $nextTransitions = $allTransitions
+            // Mientras encontremos transiciones siguientes
+            while (true) {
+                // Buscar la siguiente transición en el flujo
+                $nextTransition = $allTransitions
                 ->where('from_instruction_id', $currentInstructionId)
-                ->whereNotIn('id', $processedTransitions->pluck('id'));
+                ->whereNotIn('id', $processedIds)
+                ->first();
                 
-                foreach ($nextTransitions as $transition) {
-                    $processedTransitions->push($transition);
-                    $markTransitionsInFlow($transition->to_instruction_id);
+                if (!$nextTransition) {
+                    break; // No hay más transiciones en el flujo principal
                 }
-            };
+                
+                $orderedTransitions->push($nextTransition);
+                $processedIds->push($nextTransition->id);
+                $currentInstructionId = $nextTransition->to_instruction_id;
+                
+                // Si es una transición de bucle, podemos tener transiciones alternativas
+                if ($nextTransition->trigger === 'loop') {
+                    // Buscar transiciones alternativas desde esta instrucción que no sean de bucle
+                    $altTransitions = $allTransitions
+                    ->where('from_instruction_id', $nextTransition->from_instruction_id)
+                    ->where('trigger', '!=', 'loop')
+                    ->whereNotIn('id', $processedIds);
+                    
+                    foreach ($altTransitions as $alt) {
+                        $orderedTransitions->push($alt);
+                        $processedIds->push($alt->id);
+                    }
+                }
+            }
             
-            // Comenzar el marcado desde la transición inicial
-            $processedTransitions->push($initialTransition);
-            $markTransitionsInFlow($initialTransition->to_instruction_id);
+            // Añadir el resto de transiciones que no están en el flujo principal
+            foreach ($allTransitions as $transition) {
+                if (!$processedIds->contains($transition->id)) {
+                    $orderedTransitions->push($transition);
+                    $processedIds->push($transition->id);
+                }
+            }
             
-            // Marcar cada transición como activa o inactiva
-            $allTransitions = $allTransitions->map(function($transition) use ($processedTransitions) {
-                $transition->is_in_flow = $processedTransitions->contains('id', $transition->id);
+            // Marcar cada transición como activa o inactiva en el flujo
+            $flowTransitions = $orderedTransitions->take($processedIds->count());
+            $allTransitions = $orderedTransitions->map(function($transition, $index) use ($flowTransitions) {
+                $transition->is_in_flow = $flowTransitions->contains('id', $transition->id);
                 return $transition;
             });
         } else {
-            // Si no hay transición inicial, todas las transiciones están activas
+            // Si no hay transición inicial, ordenar por el orden numérico del título
+            $allTransitions = $allTransitions->sortBy(function($transition) {
+                $title = $transition->fromInstruction->title;
+                preg_match('/^(\d+)/', $title, $matches);
+                return isset($matches[1]) ? (int)$matches[1] : PHP_INT_MAX;
+            })->values();
+            
+            // Marcar todas como activas si no hay flujo definido
             $allTransitions = $allTransitions->map(function($transition) {
                 $transition->is_in_flow = true;
                 return $transition;
