@@ -1,3 +1,11 @@
+.htaccess
+app/Livewire/ScenarioSimulation_copy.php
+resources/views/livewire/casi.blade.php
+resources/views/livewire/final.blade.php
+resources/views/livewire/partials_copy/
+resources/views/livewire/scenario-simulation_copy.blade.php
+resources/views/livewire/test.blade.php
+
 dockerdesatest/
 # Dependencies
 /node_modules
